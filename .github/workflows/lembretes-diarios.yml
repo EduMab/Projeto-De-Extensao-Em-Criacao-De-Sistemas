@@ -1,0 +1,20 @@
+name: Acordar API para lembretes de estudo
+on:
+  schedule:
+    # 09h17 em Brasília. Evita concentrar o acesso no início da hora.
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lembretes-diarios
+  cancel-in-progress: false
+jobs:
+  acordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Acordar serviço existente e conferir sua resposta
+        run: |
+          curl --fail --silent --show-error --max-time 180 --retry 2 --retry-delay 15 \
+            https://evoluamais-api.onrender.com/usuarios/teste
