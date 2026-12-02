@@ -243,6 +243,31 @@ public class SimuladoDiarioRepository {
         }
     }
 
+    /**
+     * Questao completa, com gabarito, para gerar uma dica no servidor. So o dono
+     * do simulado acessa, e apenas antes da conclusao; o gabarito nunca vai ao navegador.
+     */
+    public JsonNode questaoParaDica(int estudante, long id, int posicao) {
+        if (posicao < 1 || posicao > 40) throw erro(HttpStatus.BAD_REQUEST, "Posicao invalida.");
+        try (Connection c = conexoes.abrir()) {
+            try (var s = c.prepareStatement("SELECT concluido_em FROM simulado_diario WHERE id_simulado=? AND id_estudante=?")) {
+                s.setLong(1, id); s.setInt(2, estudante);
+                try (var r = s.executeQuery()) {
+                    if (!r.next()) throw erro(HttpStatus.NOT_FOUND, "Simulado nao encontrado.");
+                    if (r.getTimestamp(1) != null) throw erro(HttpStatus.CONFLICT, "O simulado ja foi concluido. Confira a correcao.");
+                }
+            }
+            try (var s = c.prepareStatement("SELECT snapshot_json FROM simulado_diario_questao WHERE id_simulado=? AND posicao=?")) {
+                s.setLong(1, id); s.setInt(2, posicao);
+                try (var r = s.executeQuery()) {
+                    if (!r.next()) throw erro(HttpStatus.NOT_FOUND, "Questao nao encontrada.");
+                    return json(r.getString(1));
+                }
+            }
+        } catch (ResponseStatusException e) { throw e; }
+        catch (SQLException e) { throw indisponivel(e); }
+    }
+
     public void responder(int estudante, long id, int posicao, int alternativa) {
         if (posicao < 1 || posicao > 40) throw erro(HttpStatus.BAD_REQUEST, "Posicao invalida.");
         try (Connection c = conexoes.abrir()) {

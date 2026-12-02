@@ -10,3 +10,4 @@
 
 /* Janela proporcional sobre a imagem original: somente a questão e seu apoio ficam visíveis. */
 .etec-crop-frame{position:relative;overflow:hidden;width:100%;background:#fff}.question-crop-card .etec-crop-frame img{position:absolute;max-width:none;height:auto;display:block}
+.hint-area{margin:14px 0 4px}.hint-button{border:1px solid var(--line);background:var(--soft);color:var(--purple);border-radius:12px;padding:10px 16px;font-weight:700}.hint{margin:12px 0 0;padding:14px 16px;border-radius:14px;background:#fffbea;border:1px solid #f3e3a1;color:var(--ink);white-space:pre-line}.hint.erro{background:#fdf2f2;border-color:#f5c2c2}

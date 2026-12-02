@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const categorias = { ENEM: "ENEM", ETEC: "ETEC", CONCURSO: "Concurso público", FUVEST: "FUVEST" };
 let simulado = null, indice = 0, ocupado = false, objetivo = "ETEC";
+const dicas = new Map();
 function element(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
 function aviso(text) { $("mensagem").textContent = text; $("mensagem").hidden = !text; }
 async function api(path, method = "GET", data) {
@@ -112,10 +113,41 @@ function mostrar() {
   $("opcoes").replaceChildren();
   $("respostas").querySelector("legend").textContent = "Qual alternativa você escolhe?";
   q.alternativas.forEach(a => { const label = element("label", undefined, "option"), input = element("input"), text = element("span", a.letra); input.type = "radio"; input.name = "alternativa"; input.value = a.id; input.checked = q.alternativaSelecionada === a.id; input.setAttribute("aria-label", `Alternativa ${a.letra}`); input.onchange = () => salvar(q, a.id); label.append(input, text); $("opcoes").append(label); });
+  mostrarDica(q);
   $("correcao").hidden = !simulado.concluido;
   if (simulado.concluido) $("correcao").textContent = `${q.acertou ? "Você acertou." : "Você errou."} ${q.conteudo.gabaritoPreliminar ? "Gabarito preliminar da fonte" : "Gabarito oficial"}: alternativa ${q.gabarito}.`;
   $("finalizar").hidden = simulado.concluido; progresso(); bloquear(false);
 }
+function chaveDica(q) { return `${simulado.id}:${q.posicao}`; }
+function mostrarDica(q) {
+  $("areaDica").hidden = Boolean(simulado.concluido);
+  const texto = dicas.get(chaveDica(q));
+  $("dica").classList.remove("erro");
+  $("dica").textContent = texto ? "Dica: " + texto : "";
+  $("dica").hidden = !texto;
+  $("pedirDica").hidden = Boolean(texto);
+  $("pedirDica").disabled = false; $("pedirDica").textContent = "💡 Pedir uma dica";
+}
+// A dica orienta o raciocínio; o gabarito continua só no servidor até a correção.
+$("pedirDica").onclick = async () => {
+  if (!simulado || simulado.concluido) return;
+  const q = simulado.questoes[indice], chave = chaveDica(q), botao = $("pedirDica");
+  botao.disabled = true; botao.textContent = "Pensando numa dica…";
+  $("dica").hidden = true; $("dica").classList.remove("erro");
+  try {
+    const resposta = await api(`/${simulado.id}/questoes/${q.posicao}/dica`, "POST");
+    dicas.set(chave, resposta.dica);
+  } catch (error) {
+    if (chaveDica(simulado.questoes[indice]) !== chave) return;
+    $("dica").classList.add("erro");
+    $("dica").textContent = error.status === 429 ? "Aguarde alguns segundos antes de pedir outra dica."
+      : error.status === 409 ? "Este simulado já foi concluído. Confira a correção."
+      : "Não foi possível gerar uma dica agora. Tente novamente em instantes.";
+    $("dica").hidden = false; botao.disabled = false; botao.textContent = "💡 Tentar de novo";
+    return;
+  }
+  if (chaveDica(simulado.questoes[indice]) === chave) mostrarDica(q);
+};
 async function salvar(q, alternativa) {
   if (ocupado || simulado.concluido) return; bloquear(true); $("salvamento").textContent = "Salvando resposta…"; aviso("");
   try { await api(`/${simulado.id}/questoes/${q.posicao}/resposta`, "PUT", { idAlternativa: alternativa }); q.alternativaSelecionada = alternativa; $("salvamento").textContent = "Resposta salva."; progresso(); }
@@ -143,7 +175,7 @@ function escolherIdiomaEnem() {
     $("questaoOriginal").textContent = "Inglês ou Espanhol";
     $("notaOriginal").textContent = "O sorteio incluirá somente o idioma escolhido. Uma tentativa já aberta mantém seu idioma e suas respostas.";
     $("paginas").replaceChildren(); $("paginasApoio").replaceChildren(); $("apoio").hidden = true;
-    $("correcao").hidden = true; $("respostas").disabled = false;
+    $("correcao").hidden = true; $("areaDica").hidden = true; $("respostas").disabled = false;
     $("respostas").querySelector("legend").textContent = "Qual língua estrangeira você escolhe?";
     $("provaOriginal").href = "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos";
     $("opcoes").replaceChildren(); $("numeros").replaceChildren();
