@@ -38,4 +38,19 @@ class TemasRecomendacaoTest {
         assertTrue(s.temas().isEmpty());
         assertEquals("", TemasRecomendacao.separar(null).texto());
     }
+
+    @Test void usaDisciplinaQuandoIaOmiteOuMalformaTemas() {
+        var sem = TemasRecomendacao.separar("Revise história dos povos indígenas.", "História revisão para provas");
+        assertEquals("Revise história dos povos indígenas.", sem.texto());
+        assertEquals(List.of("História revisão para provas"), sem.temas());
+        var malformado = TemasRecomendacao.separar("Revise história.\nTemas para pesquisar:\nBons estudos!", "História revisão para provas");
+        assertEquals(List.of("História revisão para provas"), malformado.temas());
+    }
+
+    @Test void preservaTemasEspecificosENaoCriaBuscaSemRecomendacao() {
+        var especifico = TemasRecomendacao.separar("Revise.\nTemas para pesquisar:\n- povos indígenas", "História revisão");
+        assertEquals(List.of("povos indígenas"), especifico.temas());
+        assertTrue(TemasRecomendacao.separar(null, "História").temas().isEmpty());
+        assertTrue(TemasRecomendacao.separar("  ", "História").temas().isEmpty());
+    }
 }
