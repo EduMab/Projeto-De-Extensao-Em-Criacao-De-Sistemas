@@ -2,6 +2,7 @@ package br.com.evoluamais.controller;
 
 import br.com.evoluamais.service.DesempenhoService;
 import br.com.evoluamais.service.LimiteRecomendacao;
+import br.com.evoluamais.service.VideoAulaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -9,6 +10,9 @@ import br.com.evoluamais.model.DesempenhoResumo;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
@@ -20,6 +24,7 @@ public class IAController {
             "Matemática", "Português", "História", "Geografia", "Biologia", "Física", "Química");
 
     private final DesempenhoService desempenhoService;
+    private final VideoAulaService videos;
     /** Compartilhado com /simulado/finalizar, que tambem chama a IA. */
     private static final LimiteRecomendacao LIMITE = new LimiteRecomendacao(Duration.ofSeconds(30));
 
@@ -37,7 +42,12 @@ public class IAController {
     }
 
     public IAController() {
-        this.desempenhoService = new DesempenhoService();
+        this(new DesempenhoService(), new VideoAulaService());
+    }
+
+    IAController(DesempenhoService desempenhoService, VideoAulaService videos) {
+        this.desempenhoService = desempenhoService;
+        this.videos = videos;
     }
 
     @GetMapping("/recomendacao/{idEstudante}")
@@ -53,6 +63,27 @@ public class IAController {
                 idProva,
                 disciplina
         );
+    }
+
+    /** Recomendacao do painel com videoaulas do YouTube para os temas apontados pela IA. */
+    @GetMapping("/recomendacao/{idEstudante}/completa")
+    public Map<String, Object> gerarRecomendacaoCompleta(
+            @PathVariable int idEstudante,
+            @RequestParam int idProva,
+            @RequestParam String disciplina) {
+
+        validarPedido(idEstudante, disciplina);
+        var separado = desempenhoService.gerarRecomendacaoComTemas(idEstudante, idProva, disciplina);
+        List<Map<String, Object>> lista = videos.buscar(separado.temas()).stream().map(v -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("tema", v.tema()); item.put("url", v.url()); item.put("encontrado", v.encontrado());
+            if (v.encontrado()) { item.put("titulo", v.titulo()); item.put("canal", v.canal()); item.put("miniatura", v.miniatura()); }
+            return item;
+        }).toList();
+        Map<String, Object> resposta = new LinkedHashMap<>();
+        resposta.put("recomendacao", separado.texto());
+        resposta.put("videos", lista);
+        return resposta;
     }
 
     @GetMapping("/desempenho/{idEstudante}")

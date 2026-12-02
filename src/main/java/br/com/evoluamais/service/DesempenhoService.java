@@ -64,6 +64,14 @@ public class DesempenhoService {
             int idEstudante,
             int idProva,
             String disciplina) {
+        return gerarRecomendacaoComTemas(idEstudante, idProva, disciplina).texto();
+    }
+
+    /** Recomendacao sem a secao de temas, mais os temas para buscar videoaulas. */
+    public TemasRecomendacao.Separado gerarRecomendacaoComTemas(
+            int idEstudante,
+            int idProva,
+            String disciplina) {
 
         double percentualAtual;
         int respondidas;
@@ -81,7 +89,7 @@ public class DesempenhoService {
             List<Resposta> respostas =
                     respostaRepository.buscarPorEstudanteEProva(idEstudante, idProva);
             if (respostas.isEmpty()) {
-                return SEM_RESPOSTAS;
+                return new TemasRecomendacao.Separado(SEM_RESPOSTAS, List.of());
             }
             percentualAtual = calcularPercentual(idEstudante, idProva);
             respondidas = respostas.size();
@@ -98,15 +106,17 @@ public class DesempenhoService {
                 );
 
         if (analise == null) {
-            return "Não foi possível gerar a recomendação.";
+            return new TemasRecomendacao.Separado("Não foi possível gerar a recomendação.", List.of());
         }
+
+        TemasRecomendacao.Separado separado = TemasRecomendacao.separar(analise);
 
         recomendacaoIAService.salvarRecomendacao(
                 idEstudante,
-                analise
+                separado.texto()
         );
 
-        return analise;
+        return separado;
     }
 
     public double calcularPercentual(

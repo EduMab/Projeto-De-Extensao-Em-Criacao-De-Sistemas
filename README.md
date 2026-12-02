@@ -54,6 +54,19 @@ semanais. Cada estudante pode pedir uma nova recomendação a cada 30 segundos.
 O modelo pode ser trocado pela variável opcional `OPENROUTER_MODEL`
 (padrão: `openrouter/free`).
 
+### Videoaulas na recomendação do painel
+
+A recomendação da IA no painel termina com até 4 **temas para pesquisar**.
+O servidor transforma cada tema em uma videoaula do YouTube; a IA nunca gera
+os links, para não exibir endereços inventados.
+
+- Com a variável opcional `YOUTUBE_API_KEY` (YouTube Data API v3), o servidor
+  busca o vídeo mais relevante de cada tema, em português e com SafeSearch
+  estrito, e mostra título, canal e miniatura. Cada busca consome 100 unidades
+  da cota diária gratuita (10.000), ou seja, cerca de 100 temas por dia; os
+  resultados ficam 24 h em memória.
+- Sem a chave, ou se a API falhar, cada tema vira um link de busca no YouTube.
+
 ### Recomendação de estudo após o simulado
 
 Ao finalizar o simulado semanal (ou revisá-lo pelo histórico), o quadro de
