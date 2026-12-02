@@ -20,9 +20,9 @@ import java.util.Map;
 public class LoginController {
 
     private final EstudanteRepository estudanteRepository;
-    /** 5 falhas por e-mail ou 20 por IP bloqueiam novas tentativas por 15 minutos. */
+    /** 5 falhas por e-mail ou 200 por IP bloqueiam novas tentativas por 15 minutos. */
     private final LimiteTentativasLogin limite =
-            new LimiteTentativasLogin(5, 20, Duration.ofMinutes(15));
+            new LimiteTentativasLogin(5, 200, Duration.ofMinutes(15));
 
     public LoginController() {
         this.estudanteRepository =

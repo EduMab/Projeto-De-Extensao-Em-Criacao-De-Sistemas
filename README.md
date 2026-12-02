@@ -219,7 +219,7 @@ mas não é carregado automaticamente pela aplicação.
 
 As senhas dos usuários são armazenadas utilizando hash BCrypt.
 
-Após 5 tentativas de login erradas para o mesmo e-mail, ou 20 vindas do mesmo
+Após 5 tentativas de login erradas para o mesmo e-mail, ou 200 vindas do mesmo
 IP, novas tentativas ficam bloqueadas por 15 minutos.
 
 As chaves de API e credenciais do banco de dados não devem ser adicionadas ao repositório.
