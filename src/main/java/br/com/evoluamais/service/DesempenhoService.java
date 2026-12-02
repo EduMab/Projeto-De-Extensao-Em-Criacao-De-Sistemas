@@ -109,7 +109,7 @@ public class DesempenhoService {
             return new TemasRecomendacao.Separado("Não foi possível gerar a recomendação.", List.of());
         }
 
-        TemasRecomendacao.Separado separado = TemasRecomendacao.separar(analise);
+        TemasRecomendacao.Separado separado = TemasRecomendacao.separar(analise, disciplina + " revisão para provas");
 
         recomendacaoIAService.salvarRecomendacao(
                 idEstudante,

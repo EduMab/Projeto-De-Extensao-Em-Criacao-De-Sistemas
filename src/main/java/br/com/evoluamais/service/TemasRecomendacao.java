@@ -49,6 +49,15 @@ public final class TemasRecomendacao {
         return new Separado(texto.toString().trim(), List.copyOf(new ArrayList<>(temas)));
     }
 
+    /** Garante uma busca geral quando a IA omite ou malforma a lista de temas. */
+    public static Separado separar(String analise, String temaAlternativo) {
+        Separado separado = separar(analise);
+        if (!separado.temas().isEmpty() || separado.texto().isBlank()) return separado;
+        Set<String> temas = new LinkedHashSet<>();
+        adicionar(temaAlternativo == null ? "" : temaAlternativo, temas, new LinkedHashSet<>());
+        return new Separado(separado.texto(), List.copyOf(temas));
+    }
+
     private static void adicionar(String bruto, Set<String> temas, Set<String> vistos) {
         if (temas.size() >= MAX_TEMAS) return;
         String tema = bruto.replace("**", "").replaceAll("[\"“”]", "").replaceAll("\\s+", " ").trim();
