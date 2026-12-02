@@ -43,6 +43,7 @@ function renderizar() {
   $("recepcao").hidden = true;
   const atual = perfil.objetivos.find(o => o.codigo === perfil.objetivo);
   $("nomeUsuario").textContent = perfil.nome || "estudante";
+  window.EvoluaVisual?.historico([], perfil.objetivo);
   $("boasVindas").hidden = Boolean(atual); $("painel").hidden = !atual;
   if (!atual) {
     $("escolhasIniciais").replaceChildren(...perfil.objetivos.map(o => criarOpcao(o, true)));
@@ -52,7 +53,7 @@ function renderizar() {
   const rodada = ++versao;
   $("objetivosPainel").replaceChildren(...perfil.objetivos.map(o => criarOpcao(o, false)));
   $("siglaObjetivo").textContent = siglas[atual.codigo];
-  $("tituloPainel").textContent = `Seu foco agora é ${atual.nome}.`;
+  $("tituloPainel").textContent = `Seu próximo passo: ${atual.nome}.`;
   $("tituloSimulado").textContent = atual.simuladoDisponivel ? `Simulado semanal ${atual.nome}` : `Sua preparação para ${atual.nome}`;
   $("estadoAcervo").textContent = atual.simuladoDisponivel ? "SIMULADO SEMANAL" : "CONTEÚDO EM PREPARAÇÃO";
   $("descricaoSimulado").textContent = atual.simuladoDisponivel
@@ -82,11 +83,12 @@ async function carregarDados(rodada) {
       if (rodada !== versao) return;
       const concluidos = rows.filter(s => s.concluido && (s.tipo || "ETEC") === perfil.objetivo);
       atualizarMetaPainel(concluidos[0] || null);
+      window.EvoluaVisual?.historico(concluidos, perfil.objetivo);
       const total = concluidos.length * 40, acertos = concluidos.reduce((s, item) => s + item.acertos, 0);
       $("percentual").textContent = (total ? acertos / total * 100 : 0).toFixed(1).replace(".", ",");
       $("totalRespostas").textContent = total; $("acertos").textContent = acertos; $("erros").textContent = total - acertos;
       $("situacaoDesempenho").textContent = concluidos.length ? "Cada simulado concluído conta para sua evolução." : "Conclua seu primeiro simulado para começar seu histórico.";
-    }).catch(() => { if (rodada === versao) $("situacaoDesempenho").textContent = "Não foi possível carregar seu histórico. Atualize a página para tentar novamente."; }),
+    }).catch(() => { if (rodada === versao) { $("situacaoDesempenho").textContent = "Não foi possível carregar seu histórico. Atualize a página para tentar novamente."; window.EvoluaVisual?.erroHistorico(); } }),
     requisicao("/api/simulados-semanais/acervo?tipo=" + encodeURIComponent(perfil.objetivo)).then(data => {
       if (rodada !== versao) return;
       $("acervoQuestoes").textContent = data.questoesAtivas; $("acervoEdicoes").textContent = data.edicoes;

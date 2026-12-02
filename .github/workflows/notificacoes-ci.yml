@@ -22,6 +22,8 @@ jobs:
         run: |
           node --check src/main/resources/static/jornada.js
           node scripts/test_jornada_site.cjs
+          node --check src/main/resources/static/visual.js
+          node scripts/test_visual_site.cjs
           node --check src/main/resources/static/painel.js
           node --check src/main/resources/static/simulados.js
           node --check src/main/resources/static/sw.js
