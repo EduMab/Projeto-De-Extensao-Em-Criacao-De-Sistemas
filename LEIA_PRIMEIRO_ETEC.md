@@ -15,9 +15,9 @@ tambem ja esta aplicada nesse banco.
 3. Na configuracao de execucao de `EvoluaMaisApplication`, preencha as
    variaveis de ambiente:
 
-   - `DB_URL`: `jdbc:mysql://thomas.proxy.rlwy.net:23871/evoluamais?sslMode=REQUIRED&connectionTimeZone=America/Sao_Paulo`
-   - `DB_USUARIO`: `evolua_app`
-   - `DB_SENHA`: a senha desse usuario no seu arquivo privado de acessos.
+   - `DB_URL`, `DB_USUARIO` e `DB_SENHA`: copie os tres valores do arquivo
+     privado de acessos do grupo. Nao publique host, porta, usuario ou senha
+     do banco no repositorio, em issues ou em capturas de tela.
 
 4. Execute `EvoluaMaisApplication` e abra
    [o login](http://localhost:8080/login.html). Entre novamente ou cadastre

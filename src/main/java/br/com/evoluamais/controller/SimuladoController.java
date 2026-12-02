@@ -30,6 +30,8 @@ public class SimuladoController {
             @RequestParam int idProva,
             @RequestParam String disciplina) {
 
+        IAController.validarPedido(idEstudante, disciplina);
+
         String recomendacao =
                 desempenhoService.gerarRecomendacao(
                         idEstudante,

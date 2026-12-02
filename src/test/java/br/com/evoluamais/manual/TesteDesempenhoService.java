@@ -1,8 +1,8 @@
-package br.com.evoluamais;
+package br.com.evoluamais.manual;
 
 import br.com.evoluamais.service.DesempenhoService;
 
-public class TesteDesempenho {
+public class TesteDesempenhoService {
 
     public static void main(String[] args) {
 
@@ -15,9 +15,8 @@ public class TesteDesempenho {
                         1,
                         "Matemática"
                 );
-
         System.out.println("=================================");
-        System.out.println("RECOMENDAÇÃO DA IA:");
+        System.out.println("RECOMENDAÇÃO DO EVOLUA+:");
         System.out.println(recomendacao);
         System.out.println("=================================");
     }

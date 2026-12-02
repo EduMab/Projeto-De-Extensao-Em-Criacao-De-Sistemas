@@ -47,6 +47,13 @@ Essas informações são utilizadas para montar um prompt enviado a um modelo de
 
 A resposta gerada contém recomendações personalizadas de estudo e é armazenada no banco de dados para ser apresentada ao estudante.
 
+A recomendação usa as respostas dos simulados semanais do objetivo atual do
+estudante (percentual de acertos e até 12 erros mais recentes). A tabela
+`resposta` do fluxo original é usada apenas quando ainda não há respostas
+semanais. Cada estudante pode pedir uma nova recomendação a cada 30 segundos.
+O modelo pode ser trocado pela variável opcional `OPENROUTER_MODEL`
+(padrão: `openrouter/free`).
+
 ## 🛠️ Tecnologias utilizadas
 
 - Java 25
@@ -211,6 +218,9 @@ JDBC fornecida pela hospedagem. O arquivo `.env.example` documenta as variáveis
 mas não é carregado automaticamente pela aplicação.
 
 As senhas dos usuários são armazenadas utilizando hash BCrypt.
+
+Após 5 tentativas de login erradas para o mesmo e-mail, ou 200 vindas do mesmo
+IP, novas tentativas ficam bloqueadas por 15 minutos.
 
 As chaves de API e credenciais do banco de dados não devem ser adicionadas ao repositório.
 
