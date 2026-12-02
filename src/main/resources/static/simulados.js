@@ -212,6 +212,7 @@ function resultado() {
   $("resultado").hidden = !simulado?.concluido;
   if (!simulado?.concluido) return;
   const score = element("div", `${simulado.acertos}/40`, "score"), text = element("div");
+  score.style.setProperty("--p", `${Math.max(0, Math.min(100, simulado.acertos / 40 * 100))}%`);
   text.append(element("p", "MAIS UM PASSO NA SUA EVOLUÇÃO", "eyebrow"), element("h2", `${simulado.percentual.toFixed(1).replace(".", ",")}% de acertos`), element("p", "Revise as questões abaixo. Sua correção continua disponível no histórico. Uma nova seleção é liberada sete dias após a abertura da anterior."));
   $("resultado").replaceChildren(score, text, resumoMeta(), painelRecomendacao());
 }
@@ -239,7 +240,7 @@ function escolherIdiomaEnem() {
     $("opcoes").replaceChildren(); $("numeros").replaceChildren();
     $("anterior").disabled = true; $("finalizar").disabled = true;
     const proxima=$("proxima"), anteriorHandler=proxima.onclick;
-    proxima.disabled=true; proxima.textContent="Começar →";
+    proxima.disabled=true; proxima.textContent="Começar";
     let escolha=null;
     for(const [valor,nome] of [["INGLES","Inglês"],["ESPANHOL","Espanhol"]]) {
       const label=element("label",undefined,"option"), input=element("input");
@@ -247,14 +248,14 @@ function escolherIdiomaEnem() {
       input.onchange=()=>{escolha=valor;proxima.disabled=false;};
       label.append(input,element("span",nome)); $("opcoes").append(label);
     }
-    proxima.onclick=()=>{if(!escolha)return;proxima.onclick=anteriorHandler;proxima.textContent="Próxima →";resolve(escolha);};
+    proxima.onclick=()=>{if(!escolha)return;proxima.onclick=anteriorHandler;proxima.textContent="Próxima";resolve(escolha);};
   });
 }
 $("comecar").onclick = async () => { if (ocupado) return; ocupado = true; $("comecar").disabled = true; $("comecar").textContent = "Preparando suas questões…"; aviso("");
   try { const idioma = objetivo === "ENEM" ? await escolherIdiomaEnem() : null;
     simulado = await api("/atual" + (idioma ? "?idioma=" + idioma : ""), "POST"); indice = Math.max(0, simulado.questoes.findIndex(q => q.alternativaSelecionada === null)); resultado(); mostrar(); await historico(); }
   catch (error) { if (error.status === 401) { window.location.href = "/login.html"; return; } $("inicio").hidden = false; $("estudo").hidden = true; aviso(error.message); }
-  finally { ocupado = false; $("comecar").disabled = false; $("comecar").textContent = "Abrir simulado da semana →"; }
+  finally { ocupado = false; $("comecar").disabled = false; $("comecar").textContent = "Abrir simulado da semana"; }
 };
 $("anterior").onclick = () => { if (!ocupado && indice > 0) { indice--; mostrar(); } };
 $("proxima").onclick = () => { if (!ocupado && indice < 39) { indice++; mostrar(); } };

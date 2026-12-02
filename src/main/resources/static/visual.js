@@ -16,7 +16,7 @@
       const label = document.createElement('strong'); label.textContent = percent.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
       const track = document.createElement('div'); track.className = 'chart-track'; track.setAttribute('aria-hidden', 'true');
       const bar = document.createElement('i'); bar.style.height = percent + '%'; track.append(bar);
-      const text = document.createElement('span'); text.textContent = 'Simulado ' + (i + 1);
+      const text = document.createElement('span'); const d = /^\d{4}-(\d{2})-(\d{2})$/.exec(row.data || ''); text.textContent = d ? d[2] + '/' + d[1] : 'Simulado ' + (i + 1); text.title = 'Simulado ' + (i + 1);
       column.append(label, track, text); chart.append(column);
     }
   }

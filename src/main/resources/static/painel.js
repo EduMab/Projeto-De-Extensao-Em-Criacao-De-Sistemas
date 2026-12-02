@@ -135,7 +135,7 @@ $("reverBoasVindas").onclick = () => mostrarRecepcao(false);
 function bloquearEscolhas(value) {
   document.querySelectorAll(".goal-option button,.goal-option input,#objetivosPainel button").forEach(node => node.disabled = value);
   $("continuar").disabled = value || !document.querySelector('input[name="objetivo"]:checked');
-  $("continuar").textContent = value ? "Salvando…" : "Continuar →";
+  $("continuar").textContent = value ? "Salvando…" : "Continuar";
 }
 
 async function salvarObjetivo(codigo) {
