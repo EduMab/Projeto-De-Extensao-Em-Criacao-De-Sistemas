@@ -39,10 +39,10 @@ public class IAService {
     }
 
     IAService(String apiKey, String modelo) {
-        this.apiKey = apiKey;
+        this.apiKey = normalizarChave(apiKey);
         this.modelo = modelo == null || modelo.isBlank() ? MODELO_PADRAO : modelo.trim();
         if (!configurada()) {
-            log.warn("Variavel OPENROUTER_API_KEY nao configurada; a recomendacao por IA ficara indisponivel.");
+            log.warn("Variavel OPENROUTER_API_KEY ausente ou com formato invalido; a recomendacao por IA ficara indisponivel.");
         }
     }
 
@@ -67,20 +67,24 @@ public class IAService {
 
             HttpResponse<String> resposta = CLIENTE.send(requisicao, HttpResponse.BodyHandlers.ofString());
             if (resposta.statusCode() != 200) {
-                log.warn("OpenRouter respondeu {}: {}", resposta.statusCode(), resumir(resposta.body()));
+                log.warn("OpenRouter respondeu HTTP {}.", resposta.statusCode());
                 return null;
             }
             String analise = extrairConteudo(resposta.body());
             if (analise == null) {
-                log.warn("Resposta da OpenRouter sem conteudo: {}", resumir(resposta.body()));
+                log.warn("Resposta da OpenRouter sem conteudo.");
             }
             return analise;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             log.warn("Consulta a IA interrompida.");
             return null;
+        } catch (IllegalArgumentException e) {
+            // Excecoes de cabecalho podem incluir a chave; nunca registre a mensagem.
+            log.warn("Configuracao invalida na requisicao a OpenRouter.");
+            return null;
         } catch (IOException e) {
-            log.warn("Erro ao consultar a IA: {}", e.toString());
+            log.warn("Falha de comunicacao com a OpenRouter ({}).", e.getClass().getSimpleName());
             return null;
         }
     }
@@ -106,9 +110,12 @@ public class IAService {
         }
     }
 
-    private static String resumir(String texto) {
-        if (texto == null) return "";
-        return texto.length() <= 500 ? texto : texto.substring(0, 500) + "...";
+    /** Remove espacos externos de copia/cola e rejeita tokens com caracteres invalidos. */
+    static String normalizarChave(String valor) {
+        if (valor == null) return null;
+        String chave = valor.strip();
+        if (chave.isEmpty() || !chave.chars().allMatch(c -> c >= 33 && c <= 126 && c != 34 && c != 39)) return null;
+        return chave;
     }
 
     public String gerarRecomendacao(
