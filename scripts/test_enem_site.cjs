@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 class Node {
-  constructor(tag){this.tagName=tag;this.children=[];this.style={setProperty(k,v){this[k]=v}};this.classList={toggle(){},add(){}};this.value=100;}
+  constructor(tag){this.tagName=tag;this.children=[];this.style={setProperty(k,v){this[k]=v}};this.classList={toggle(){},add(){},remove(){}};this.value=100;}
   append(...x){this.children.push(...x)}
   replaceChildren(...x){this.children=[...x]}
   setAttribute(k,v){this[k]=v}
@@ -45,6 +45,8 @@ async function main(){
   assert.equal(document.getElementById('opcoes').children.length,5);
   assert(document.getElementById('fonte').textContent.endsWith('Espanhol'));
   assert(document.getElementById('questaoOriginal').textContent.includes(String(q.numeroOriginal).padStart(2,'0')));
+  assert.equal(document.getElementById('areaDica').hidden,false);
+  assert.equal(document.getElementById('dica').hidden,true);
   console.log(`OK: ${count} questões exibem exatamente os recortes aprovados; apoio necessário, URLs seguras, escolha de idioma e controles existentes.`);
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
