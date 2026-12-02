@@ -195,17 +195,34 @@ async function salvar(q, alternativa) {
   catch (error) { aviso(error.message); document.querySelectorAll(".option input").forEach(input => input.checked = Number(input.value) === q.alternativaSelecionada); $("salvamento").textContent = "Resposta não salva. Tente novamente."; }
   finally { bloquear(false); }
 }
+
+function resumoMeta() {
+  const meta = EvoluaJornada.meta(simulado.acertos, simulado.questoes?.length || 40);
+  const box = element("section", undefined, "goal-result" + (meta.atingida ? " reached" : ""));
+  box.setAttribute("aria-label", "Comparação com a meta inicial de estudo");
+  box.append(element("strong", meta.atingida ? "Meta de 70% atingida!" : "Seu próximo objetivo: 70%"),
+    element("p", meta.acertos + " de " + meta.total + " acertos (" + meta.percentual.toFixed(1).replace(".", ",") + "%). "
+      + (meta.atingida ? "Você alcançou a meta inicial. Continue revisando para consolidar o aprendizado."
+        : (meta.faltam === 1 ? "Faltou 1 acerto" : "Faltaram " + meta.faltam + " acertos") + " para a meta. Use a correção para escolher o que revisar nesta semana.")),
+    element("p", EvoluaJornada.observacao(objetivo), "goal-note"));
+  return box;
+}
+
 function resultado() {
   $("resultado").hidden = !simulado?.concluido;
   if (!simulado?.concluido) return;
   const score = element("div", `${simulado.acertos}/40`, "score"), text = element("div");
   text.append(element("p", "MAIS UM PASSO NA SUA EVOLUÇÃO", "eyebrow"), element("h2", `${simulado.percentual.toFixed(1).replace(".", ",")}% de acertos`), element("p", "Revise as questões abaixo. Sua correção continua disponível no histórico. Uma nova seleção é liberada sete dias após a abertura da anterior."));
-  $("resultado").replaceChildren(score, text, painelRecomendacao());
+  $("resultado").replaceChildren(score, text, resumoMeta(), painelRecomendacao());
 }
 function formatDate(value) { const [year, month, day] = value.split("-"); return `${day}/${month}/${year}`; }
 async function historico() {
   try { const rows = (await api("/historico")).filter(r => (r.tipo || "ETEC") === objetivo); $("historico").replaceChildren(); if (!rows.length) { $("historico").append(element("p", "Seu primeiro simulado é o começo do seu histórico.", "muted")); return; }
-    rows.forEach(row => { const line = element("div", undefined, "history-row"), text = element("div"), button = element("button", row.concluido ? "Revisar" : "Continuar", "secondary"); text.append(element("strong", `${row.tipo || "ETEC"} · ${formatDate(row.data)}`), element("span", row.concluido ? `${row.acertos}/40 acertos · Concluído` : `${row.respondidas}/40 respondidas · Em andamento`)); button.type = "button"; button.onclick = async () => { if (ocupado) return; try { simulado = await api(`/${row.id}`); indice = 0; aviso(""); resultado(); mostrar(); $("estudo").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (error) { aviso(error.message); } }; line.append(text, button); $("historico").append(line); });
+    rows.forEach(row => { const line = element("div", undefined, "history-row"), text = element("div"), button = element("button", row.concluido ? "Revisar" : "Continuar", "secondary"); text.append(element("strong", `${row.tipo || "ETEC"} · ${formatDate(row.data)}`), element("span", row.concluido ? `${row.acertos}/40 acertos · Concluído` : `${row.respondidas}/40 respondidas · Em andamento`)); if (row.concluido) {
+      const meta = EvoluaJornada.meta(row.acertos, 40);
+      text.append(element("span", meta.percentual.toFixed(1).replace(".", ",") + "% · " + (meta.atingida ? "Meta de 70% atingida" : "Meta inicial: 70%"), "goal-history"));
+    }
+    button.type = "button"; button.onclick = async () => { if (ocupado) return; try { simulado = await api(`/${row.id}`); indice = 0; aviso(""); resultado(); mostrar(); $("estudo").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (error) { aviso(error.message); } }; line.append(text, button); $("historico").append(line); });
   } catch (error) { if (error.status === 401) { $("historico").replaceChildren(element("a", "Entrar para ver meu histórico")); $("historico").firstChild.href = "/login.html"; } else aviso(error.message); }
 }
 function escolherIdiomaEnem() {
@@ -256,6 +273,7 @@ async function inicializar() {
     const perfil = await response.json();
     if (!Object.hasOwn(categorias, perfil.objetivo)) { window.location.replace("/index.html"); return; }
     objetivo = perfil.objetivo;
+    $("metaSimuladoNota").textContent = EvoluaJornada.observacao(objetivo);
     if(objetivo === "ENEM") {
       const footer=document.querySelector("main > footer");
       if(footer?.firstChild)footer.firstChild.textContent="Questões e gabaritos: acervo oficial do INEP. Questões anuladas ficam fora da seleção.";

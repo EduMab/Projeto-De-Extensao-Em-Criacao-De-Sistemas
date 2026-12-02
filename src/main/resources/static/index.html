@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#6f4bc3">
   <link rel="manifest" href="/manifest.webmanifest">
   <title>Meu objetivo | Evolua+</title>
-  <link rel="stylesheet" href="/painel.css?v=videos-1">
-  <script src="/painel.js?v=videos-1" defer></script>
+  <link rel="stylesheet" href="/painel.css?v=jornada-1">
+  <script src="/jornada.js?v=jornada-1" defer></script>
+  <script src="/painel.js?v=jornada-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -35,6 +36,19 @@
       </form>
     </section>
 
+    <section id="recepcao" class="reception-card" aria-labelledby="recepcaoTitulo" hidden>
+      <p class="eyebrow">BOAS-VINDAS AO EVOLUA+</p>
+      <p class="reception-greeting">Que bom ter você aqui, <strong id="recepcaoNome"></strong>!</p>
+      <span id="recepcaoObjetivo" class="reception-tag"></span>
+      <h1 id="recepcaoTitulo" tabindex="-1"></h1>
+      <p id="recepcaoMensagem" class="reception-message"></p>
+      <div class="reception-evidence"><strong id="recepcaoDestaque"></strong><p id="recepcaoDado"></p></div>
+      <p id="recepcaoContexto" class="reception-context"></p>
+      <a id="recepcaoFonte" class="reception-source" target="_blank" rel="noopener noreferrer"></a>
+      <div class="reception-next"><h2>Um passo de cada vez</h2><p>Sua meta inicial é 70%: 28 acertos em 40 questões. Use os erros como pistas para escolher o que estudar até o próximo simulado.</p><p>Os dados acima são históricos. A sua trajetória e as regras de cada seleção são individuais.</p></div>
+      <button id="iniciarPreparacao" class="primary" type="button">Começar minha preparação</button>
+    </section>
+
     <div id="painel" hidden>
       <section class="welcome" aria-labelledby="tituloPainel">
         <div><span class="eyebrow">UM PASSO DE CADA VEZ</span><h1 id="tituloPainel" tabindex="-1">Sua preparação começa aqui.</h1><p>Escolha seu foco. Mantenha o ritmo. Veja sua evolução.</p></div>
@@ -42,6 +56,7 @@
       </section>
       <section class="goals-section" aria-labelledby="tituloObjetivos">
         <div class="section-heading"><h2 id="tituloObjetivos">Seu objetivo</h2><p>Clique para trocar. Seu histórico continua salvo.</p></div>
+        <button id="reverBoasVindas" class="quiet about-goal" type="button">Sobre meu objetivo</button>
         <div id="objetivosPainel" class="goal-grid" role="group" aria-label="Objetivos de prova"></div>
         <p id="confirmacao" class="confirmation" role="status" aria-live="polite"></p>
       </section>
@@ -55,6 +70,7 @@
           <div class="score"><span id="percentual">—</span><span class="percent-sign">%</span></div>
           <div class="stats"><div><span>Respondidas</span><strong id="totalRespostas">—</strong></div><div><span>Acertos</span><strong id="acertos">—</strong></div><div><span>Erros</span><strong id="erros">—</strong></div></div>
           <p id="situacaoDesempenho" class="small muted"></p>
+          <section class="study-target" aria-labelledby="metaTitulo"><p class="eyebrow">SUA PRÓXIMA CONQUISTA</p><h3 id="metaTitulo">Meta inicial de estudo: 70%</h3><p>28 acertos em 40 questões, por simulado.</p><progress id="metaBarra" max="100" value="0" aria-label="Percentual de acertos do último simulado concluído" hidden></progress><p id="metaStatus" class="study-target-status" role="status"></p><details><summary>Como funciona esta meta?</summary><p>Percentual = acertos ÷ total de questões × 100. A meta ajuda a acompanhar seu treino e não é nota de corte nem garantia de aprovação.</p><p id="metaObservacao"></p></details></section>
         </section>
         <section class="card" aria-labelledby="tituloIA">
           <span class="eyebrow">APOIO NOS SEUS ESTUDOS</span><h2 id="tituloIA">Recomendação da IA</h2><p id="descricaoIA">Escolha uma disciplina para orientar sua preparação.</p>

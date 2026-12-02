@@ -11,6 +11,7 @@ async function run(){
  window:{isSecureContext:true,PushManager:function(){},Notification:true,atob:s=>Buffer.from(s,'base64').toString('binary'),setInterval(){},location:{hash:'',replace(){}}},
  document:{getElementById:node,querySelectorAll:()=>[],visibilityState:'visible'},
  fetch:async(url,options={})=>{if(url.endsWith('/push/assinatura')&&options.method==='POST')subscriptionSaved++;return {ok:true,status:200,json:async()=>url.endsWith('/push/config')?{ativo:true,chavePublica:Buffer.alloc(65,1).toString('base64url')}:{sucesso:true}}}});
+ vm.runInContext(fs.readFileSync('src/main/resources/static/jornada.js','utf8'),context);
  vm.runInContext(code,context);vm.runInContext('perfil={idEstudante:42}',context);
  await vm.runInContext('prepararPush()',context);
  assert.deepEqual(events,['register','subscription'],'preparação não pede permissão e aguarda worker ativo');

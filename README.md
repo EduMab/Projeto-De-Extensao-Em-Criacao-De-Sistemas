@@ -343,3 +343,9 @@ A carga anterior permanece arquivada para auditoria e para consulta de históric
 A 1ª fase da FUVEST tem dez edições disponíveis no catálogo de 2018 a 2027,
 com 886 questões aptas para simulados semanais de 40 questões. Veja as fontes,
 a importação e o fluxo do estudante em [FUVEST no Evolua+](doc/FUVEST_E_SIMULADOS.md).
+
+
+### Boas-vindas e meta inicial de estudo
+Ao salvar o primeiro objetivo, o aluno recebe uma mensagem de boas-vindas específica para ETEC, ENEM, FUVEST ou concurso, com dado histórico, contexto e fonte oficial. A seleção de objetivo já persistida controla a exibição inicial; mudar o objetivo ou entrar novamente não abre a recepção automaticamente. O botão "Sobre meu objetivo" permite reler a mensagem.
+A meta inicial é pedagógica: 70% (28 acertos em 40 questões), igual para as quatro categorias. Aparece no painel, antes do simulado e no resultado/histórico dos concluídos. O percentual é acertos/total × 100; simulados em andamento não revelam acertos pela meta. A meta não representa nota de corte, TRI ou previsão de aprovação.
+Os dados e o cálculo ficam em `src/main/resources/static/jornada.js`. As fontes oficiais são históricas e foram consultadas em 02/12/2026; futuras atualizações devem preservar ano, amostra/contexto e link. Teste dos fluxos: `node scripts/test_jornada_site.cjs`.
