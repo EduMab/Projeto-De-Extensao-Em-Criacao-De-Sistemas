@@ -1,186 +1,142 @@
 package br.com.evoluamais.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 
+/**
+ * Integracao com a OpenRouter.
+ *
+ * O corpo da requisicao e montado com Jackson: o prompt tem quebras de linha,
+ * aspas e trechos de enunciados, que tornavam invalido o JSON montado com
+ * String.formatted().
+ */
 public class IAService {
 
+    private static final Logger log = LoggerFactory.getLogger(IAService.class);
+    private static final URI ENDPOINT = URI.create("https://openrouter.ai/api/v1/chat/completions");
+    private static final String MODELO_PADRAO = "openrouter/free";
+    private static final HttpClient CLIENTE = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
+
+    private final ObjectMapper mapper = new ObjectMapper();
     private final String apiKey;
+    private final String modelo;
 
     public IAService() {
+        this(System.getenv("OPENROUTER_API_KEY"), System.getenv("OPENROUTER_MODEL"));
+    }
 
-        this.apiKey =
-                System.getenv("OPENROUTER_API_KEY");
-
-        if (apiKey == null || apiKey.isBlank()) {
-
-            System.out.println(
-                    "AVISO: variável OPENROUTER_API_KEY não configurada."
-            );
+    IAService(String apiKey, String modelo) {
+        this.apiKey = apiKey;
+        this.modelo = modelo == null || modelo.isBlank() ? MODELO_PADRAO : modelo.trim();
+        if (!configurada()) {
+            log.warn("Variavel OPENROUTER_API_KEY nao configurada; a recomendacao por IA ficara indisponivel.");
         }
     }
 
+    public boolean configurada() {
+        return apiKey != null && !apiKey.isBlank();
+    }
 
+    /** Envia a pergunta ao modelo e devolve o texto da resposta, ou null em caso de falha. */
     public String analisar(String pergunta) {
-
-        if (apiKey == null || apiKey.isBlank()) {
-
-            System.out.println(
-                    "Não foi possível consultar a IA: chave da API não configurada."
-            );
-
+        if (!configurada()) {
+            log.warn("Consulta a IA ignorada: chave da API nao configurada.");
             return null;
         }
-
-
-        String json = """
-                {
-                    "model": "openrouter/free",
-                    "messages": [
-                        {
-                            "role": "user",
-                            "content": "%s"
-                        }
-                    ]
-                }
-                """.formatted(pergunta);
-
-
-        HttpRequest requisicao =
-                HttpRequest.newBuilder()
-
-                        .uri(
-                                URI.create(
-                                        "https://openrouter.ai/api/v1/chat/completions"
-                                )
-                        )
-
-                        .header(
-                                "Authorization",
-                                "Bearer " + apiKey
-                        )
-
-                        .header(
-                                "Content-Type",
-                                "application/json"
-                        )
-
-                        .POST(
-                                HttpRequest.BodyPublishers.ofString(json)
-                        )
-
-                        .build();
-
-
         try {
+            HttpRequest requisicao = HttpRequest.newBuilder(ENDPOINT)
+                    .timeout(Duration.ofSeconds(60))
+                    .header("Authorization", "Bearer " + apiKey)
+                    .header("Content-Type", "application/json")
+                    .header("X-Title", "Evolua+")
+                    .POST(HttpRequest.BodyPublishers.ofString(corpoRequisicao(pergunta)))
+                    .build();
 
-            HttpClient cliente =
-                    HttpClient.newHttpClient();
-
-
-            HttpResponse<String> resposta =
-                    cliente.send(
-
-                            requisicao,
-
-                            HttpResponse.BodyHandlers.ofString()
-
-                    );
-
-
-            System.out.println(
-                    "Status da API: "
-                            + resposta.statusCode()
-            );
-
-
+            HttpResponse<String> resposta = CLIENTE.send(requisicao, HttpResponse.BodyHandlers.ofString());
             if (resposta.statusCode() != 200) {
-
-                System.out.println(
-                        "Erro da API:"
-                );
-
-                System.out.println(
-                        resposta.body()
-                );
-
+                log.warn("OpenRouter respondeu {}: {}", resposta.statusCode(), resumir(resposta.body()));
                 return null;
             }
-
-
-            ObjectMapper mapper =
-                    new ObjectMapper();
-
-
-            JsonNode jsonResposta =
-                    mapper.readTree(
-                            resposta.body()
-                    );
-
-
-            String analise =
-                    jsonResposta
-                            .get("choices")
-                            .get(0)
-                            .get("message")
-                            .get("content")
-                            .asText();
-
-
-            System.out.println(
-                    "Resposta da IA:"
-            );
-
-            System.out.println(
-                    analise
-            );
-
-
+            String analise = extrairConteudo(resposta.body());
+            if (analise == null) {
+                log.warn("Resposta da OpenRouter sem conteudo: {}", resumir(resposta.body()));
+            }
             return analise;
-
-
-        } catch (
-                IOException |
-                InterruptedException e
-        ) {
-
-            System.out.println(
-                    "Erro ao consultar a IA:"
-            );
-
-            e.printStackTrace();
-
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("Consulta a IA interrompida.");
+            return null;
+        } catch (IOException e) {
+            log.warn("Erro ao consultar a IA: {}", e.toString());
             return null;
         }
     }
 
+    String corpoRequisicao(String pergunta) throws JsonProcessingException {
+        ObjectNode corpo = mapper.createObjectNode();
+        corpo.put("model", modelo);
+        corpo.putArray("messages").addObject()
+                .put("role", "user")
+                .put("content", pergunta);
+        return mapper.writeValueAsString(corpo);
+    }
+
+    String extrairConteudo(String corpo) {
+        if (corpo == null || corpo.isBlank()) return null;
+        try {
+            JsonNode conteudo = mapper.readTree(corpo)
+                    .path("choices").path(0).path("message").path("content");
+            if (!conteudo.isTextual() || conteudo.asText().isBlank()) return null;
+            return conteudo.asText().trim();
+        } catch (JsonProcessingException e) {
+            return null;
+        }
+    }
+
+    private static String resumir(String texto) {
+        if (texto == null) return "";
+        return texto.length() <= 500 ? texto : texto.substring(0, 500) + "...";
+    }
 
     public String gerarRecomendacao(
             String disciplina,
             double percentualAcerto,
+            int questoesRespondidas,
             String errosDetalhados) {
 
+        String erros = errosDetalhados == null || errosDetalhados.isBlank()
+                ? "Nenhuma questão errada registrada."
+                : errosDetalhados;
 
         String pergunta = """
-
                 Você é o assistente educacional do aplicativo Evolua+.
 
                 Um estudante está se preparando para uma prova.
 
-                Disciplina: %s
+                Disciplina que ele quer priorizar: %s
+                Questões respondidas: %d
                 Percentual de acertos: %.2f%%
 
-                Questões que o estudante errou:
+                Questões que o estudante errou (podem ser de várias disciplinas;
+                os trechos foram extraídos das provas e podem estar incompletos):
                 %s
 
                 Analise o desempenho do estudante considerando
-                o percentual de acertos e as questões erradas.
+                o percentual de acertos e as questões erradas,
+                dando destaque à disciplina que ele quer priorizar.
 
                 Identifique os principais pontos que precisam ser
                 estudados e forneça uma recomendação curta,
@@ -190,14 +146,18 @@ public class IAService {
                 Foque apenas em orientar os estudos.
 
                 Responda em português.
-
                 """.formatted(
                 disciplina,
+                questoesRespondidas,
                 percentualAcerto,
-                errosDetalhados
+                erros
         );
 
-
         return analisar(pergunta);
+    }
+
+    /** Mantido para compatibilidade com as classes de teste manuais. */
+    public String gerarRecomendacao(String disciplina, double percentualAcerto, String errosDetalhados) {
+        return gerarRecomendacao(disciplina, percentualAcerto, 0, errosDetalhados);
     }
 }

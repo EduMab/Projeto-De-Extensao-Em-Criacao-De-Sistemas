@@ -4,8 +4,11 @@ import br.com.evoluamais.model.Desempenho;
 import br.com.evoluamais.model.DesempenhoResumo;
 import br.com.evoluamais.model.Resposta;
 import br.com.evoluamais.repository.DesempenhoRepository;
+import br.com.evoluamais.repository.DesempenhoSemanalRepository;
 import br.com.evoluamais.repository.RespostaRepository;
+import org.slf4j.LoggerFactory;
 
+import java.sql.SQLException;
 import java.util.List;
 
 public class DesempenhoService {
@@ -14,6 +17,7 @@ public class DesempenhoService {
     private final IAService iaService;
     private final RecomendacaoIAService recomendacaoIAService;
     private final RespostaRepository respostaRepository;
+    private final DesempenhoSemanalRepository semanalRepository;
 
     public DesempenhoService() {
 
@@ -28,41 +32,68 @@ public class DesempenhoService {
 
         this.respostaRepository =
                 new RespostaRepository();
+
+        this.semanalRepository =
+                new DesempenhoSemanalRepository();
     }
+
+    private DesempenhoSemanalRepository.Resumo resumoSemanal(int idEstudante) {
+        try {
+            return semanalRepository.resumo(idEstudante);
+        } catch (SQLException e) {
+            LoggerFactory.getLogger(DesempenhoService.class)
+                    .warn("Nao foi possivel ler o simulado semanal: {}", e.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    static String formatarErros(List<DesempenhoSemanalRepository.ErroQuestao> erros) {
+        StringBuilder texto = new StringBuilder();
+        for (var erro : erros) {
+            texto.append("- ").append(erro.edicao() == null ? "Prova" : erro.edicao());
+            if (erro.numero() != null) texto.append(", questão ").append(erro.numero());
+            texto.append(": ").append(erro.trecho()).append('\n');
+        }
+        return texto.toString().trim();
+    }
+
+    public static final String SEM_RESPOSTAS =
+            "Responda questões do simulado semanal para receber uma recomendação personalizada.";
 
     public String gerarRecomendacao(
             int idEstudante,
             int idProva,
             String disciplina) {
 
-        double percentualAtual =
-                calcularPercentual(
-                        idEstudante,
-                        idProva
-                );
+        double percentualAtual;
+        int respondidas;
+        String errosTexto;
 
-        Desempenho desempenho =
-                repository.buscarPorEstudante(
-                        idEstudante
-                );
+        // O simulado semanal e o fluxo atual; a tabela resposta fica como alternativa legada.
+        DesempenhoSemanalRepository.Resumo semanal = resumoSemanal(idEstudante);
 
-        if (desempenho == null) {
-            return "Nenhum desempenho encontrado para este estudante.";
+        if (semanal != null && semanal.respondidas() > 0) {
+            percentualAtual = semanal.percentual();
+            respondidas = semanal.respondidas();
+            repository.atualizarPercentual(idEstudante, percentualAtual);
+            errosTexto = formatarErros(semanal.erros());
+        } else {
+            List<Resposta> respostas =
+                    respostaRepository.buscarPorEstudanteEProva(idEstudante, idProva);
+            if (respostas.isEmpty()) {
+                return SEM_RESPOSTAS;
+            }
+            percentualAtual = calcularPercentual(idEstudante, idProva);
+            respondidas = respostas.size();
+            errosTexto = String.join("\n",
+                    respostaRepository.buscarErrosDetalhados(idEstudante, idProva));
         }
-
-        List<String> erros =
-                respostaRepository.buscarErrosDetalhados(
-                        idEstudante,
-                        idProva
-                );
-
-        String errosTexto =
-                String.join("\n", erros);
 
         String analise =
                 iaService.gerarRecomendacao(
                         disciplina,
                         percentualAtual,
+                        respondidas,
                         errosTexto
                 );
 

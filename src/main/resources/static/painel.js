@@ -124,6 +124,7 @@ $("gerarRecomendacao").onclick = async () => {
     const params = new URLSearchParams({ idProva: perfil.idProva, disciplina: $("disciplina").value });
     const response = await fetch(`/ia/recomendacao/${perfil.idEstudante}?${params}`, { credentials: "same-origin" });
     if (response.status === 401) { window.location.replace("/login.html"); return; }
+    if (response.status === 429) throw new Error("Aguarde alguns segundos antes de pedir outra recomendação.");
     if (!response.ok) throw new Error("Não foi possível gerar uma recomendação agora. Tente novamente.");
     const texto = await response.text(); if (rodada === versao) $("recomendacao").textContent = texto;
   } catch (error) { if (rodada === versao) $("recomendacao").textContent = error.message; }

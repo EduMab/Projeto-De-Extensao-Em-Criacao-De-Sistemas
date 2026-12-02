@@ -47,6 +47,13 @@ Essas informações são utilizadas para montar um prompt enviado a um modelo de
 
 A resposta gerada contém recomendações personalizadas de estudo e é armazenada no banco de dados para ser apresentada ao estudante.
 
+A recomendação usa as respostas dos simulados semanais do objetivo atual do
+estudante (percentual de acertos e até 12 erros mais recentes). A tabela
+`resposta` do fluxo original é usada apenas quando ainda não há respostas
+semanais. Cada estudante pode pedir uma nova recomendação a cada 30 segundos.
+O modelo pode ser trocado pela variável opcional `OPENROUTER_MODEL`
+(padrão: `openrouter/free`).
+
 ## 🛠️ Tecnologias utilizadas
 
 - Java 25
