@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulado semanal | Evolua+</title>
-<link rel="stylesheet" href="/simulados.css?v=plano-1">
+<link rel="stylesheet" href="/simulados.css?v=jornada-1">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="/index.html">EVOLUA<span>+</span></a><nav><a href="/index.html">Meu painel</a><a href="/index.html#notificacoes">Notificações</a><button id="sair" class="text-button" type="button">Sair</button></nav></header>
 <main>
   <section class="hero"><div><p class="eyebrow">SEU PRÓXIMO PASSO COMEÇA AQUI</p><h1>Uma semana de cada vez.<br><span>Uma evolução de verdade.</span></h1><p class="intro">40 questões do seu objetivo por semana, mescladas entre edições, para você praticar no seu ritmo.</p></div><div class="weekly-badge"><strong>40</strong><span>questões por semana</span></div></section>
   <section class="stats" aria-label="Acervo oficial"><div><strong id="acervoTotal">—</strong><span>questões disponíveis</span></div><div><strong id="acervoEdicoes">—</strong><span>edições oficiais</span></div><div><strong>Você no centro</strong><span>histórico individual de questões</span></div></section>
+  <section class="card goal-card" aria-labelledby="metaSimuladoTitulo"><div><p class="eyebrow">SUA META DE ESTUDO</p><h2 id="metaSimuladoTitulo">70% de acertos</h2><p>Busque 28 acertos em 40 questões. Seu resultado será comparado com esta meta depois da conclusão.</p><details><summary>Entenda a meta do simulado</summary><p>Calculamos acertos ÷ total de questões × 100. Esta meta é uma referência de treino, não uma nota de corte ou uma chance de aprovação.</p><p id="metaSimuladoNota"></p></details></div><span class="goal-number" aria-label="Meta de 28 acertos em 40 questões">28<span>/40</span></span></section>
   <p id="mensagem" class="message" role="status" aria-live="polite" hidden></p>
   <section id="inicio" class="card start-card"><div><p class="eyebrow">SIMULADO SEMANAL</p><h2>Pronto para o seu simulado da semana?</h2><p>Começamos pelas questões que ainda não apareceram nos seus simulados. Ao esgotar o acervo, retomamos as vistas há mais tempo.</p><p class="muted">Uma nova seleção fica disponível sete dias após a abertura da anterior, no horário de Brasília. Durante esse intervalo, você continua o mesmo simulado com as respostas salvas. Os anteriores seguem disponíveis no histórico.</p></div><button id="comecar" class="primary" type="button">Abrir simulado da semana <span aria-hidden="true">→</span></button></section>
   <p id="periodo" class="selection-period" role="status" hidden></p>
@@ -21,5 +22,6 @@
   <section class="history"><div class="section-heading"><div><p class="eyebrow">CONSISTÊNCIA QUE APARECE</p><h2>Seus últimos simulados</h2></div><span class="muted">Últimos 30 simulados</span></div><div id="historico" class="history-list"><p class="muted">Entre na sua conta para acompanhar seu histórico.</p></div></section>
   <footer>Questões e gabaritos: acervo oficial do Centro Paula Souza. Questões anuladas ficam fora da seleção.<br>O histórico considera questões selecionadas, mesmo quando o simulado não foi concluído.</footer>
 </main>
-<script src="/simulados.js?v=plano-1" defer></script>
+<script src="/jornada.js?v=jornada-1" defer></script>
+<script src="/simulados.js?v=jornada-1" defer></script>
 </body></html>

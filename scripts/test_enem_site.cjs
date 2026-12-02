@@ -10,6 +10,7 @@ class Node {
 const ids=new Map(),document={getElementById(id){if(!ids.has(id))ids.set(id,new Node('div'));return ids.get(id)},createElement(tag){return new Node(tag)},querySelectorAll(){return []},querySelector(){return null}};
 document.getElementById('respostas').append(new Node('legend'));
 const ctx=vm.createContext({document,window:{location:{replace(){}}},fetch:async()=>({status:401}),localStorage:{clear(){}},console});
+vm.runInContext(fs.readFileSync('src/main/resources/static/jornada.js','utf8'),ctx);
 vm.runInContext(fs.readFileSync('src/main/resources/static/simulados.js','utf8'),ctx);
 const data=JSON.parse(require('zlib').gunzipSync(fs.readFileSync('acervo/enem/questoes-recortadas.json.gz')));
 const approved=JSON.parse(fs.readFileSync('acervo/enem/imagens-aprovadas.json'));

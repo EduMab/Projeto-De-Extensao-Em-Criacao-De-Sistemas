@@ -40,6 +40,7 @@ function criarOpcao(objetivo, inicial) {
 }
 
 function renderizar() {
+  $("recepcao").hidden = true;
   const atual = perfil.objetivos.find(o => o.codigo === perfil.objetivo);
   $("nomeUsuario").textContent = perfil.nome || "estudante";
   $("boasVindas").hidden = Boolean(atual); $("painel").hidden = !atual;
@@ -71,6 +72,7 @@ function renderizar() {
   $("gerarRecomendacao").disabled = !ia;
   $("gerarRecomendacao").textContent = ia ? "Gerar recomendação" : "Em preparação";
   $("recomendacao").textContent = ia ? "A recomendação aparecerá aqui." : "As recomendações para este objetivo estarão disponíveis em breve.";
+  atualizarMetaPainel(null);
   if (atual.simuladoDisponivel) carregarDados(rodada);
 }
 
@@ -79,6 +81,7 @@ async function carregarDados(rodada) {
     requisicao("/api/simulados-semanais/historico").then(rows => {
       if (rodada !== versao) return;
       const concluidos = rows.filter(s => s.concluido && (s.tipo || "ETEC") === perfil.objetivo);
+      atualizarMetaPainel(concluidos[0] || null);
       const total = concluidos.length * 40, acertos = concluidos.reduce((s, item) => s + item.acertos, 0);
       $("percentual").textContent = (total ? acertos / total * 100 : 0).toFixed(1).replace(".", ",");
       $("totalRespostas").textContent = total; $("acertos").textContent = acertos; $("erros").textContent = total - acertos;
@@ -91,6 +94,42 @@ async function carregarDados(rodada) {
   ]);
 }
 
+
+function mostrarRecepcao(primeiraEscolha = false) {
+  const dados = EvoluaJornada.objetivos[perfil?.objetivo];
+  if (!dados) return;
+  $("boasVindas").hidden = true; $("painel").hidden = true; $("recepcao").hidden = false;
+  $("recepcaoNome").textContent = perfil.nome || "estudante";
+  $("recepcaoObjetivo").textContent = dados.nome;
+  $("recepcaoTitulo").textContent = dados.titulo;
+  $("recepcaoMensagem").textContent = dados.mensagem;
+  $("recepcaoDestaque").textContent = dados.destaque;
+  $("recepcaoDado").textContent = dados.dado;
+  $("recepcaoContexto").textContent = dados.contexto;
+  $("recepcaoFonte").textContent = "Consultar fonte: " + dados.fonte;
+  $("recepcaoFonte").href = dados.url;
+  $("iniciarPreparacao").textContent = primeiraEscolha ? "Começar minha preparação" : "Voltar ao meu painel";
+  $("recepcaoTitulo").focus({ preventScroll: true });
+  $("recepcao").scrollIntoView({ block: "start", behavior: "auto" });
+}
+function fecharRecepcao() {
+  $("recepcao").hidden = true; $("painel").hidden = false;
+  $("tituloPainel").focus({ preventScroll: true });
+}
+function atualizarMetaPainel(ultimo) {
+  const meta = EvoluaJornada.meta(ultimo?.acertos || 0, 40);
+  $("metaObservacao").textContent = EvoluaJornada.observacao(perfil.objetivo);
+  $("metaBarra").hidden = !ultimo;
+  $("metaBarra").value = meta.percentual;
+  $("metaStatus").className = "study-target-status" + (ultimo && meta.atingida ? " reached" : "");
+  $("metaStatus").textContent = !ultimo ? "Conclua seu primeiro simulado para comparar seu resultado com a meta."
+    : "Último simulado: " + meta.percentual.toFixed(1).replace(".", ",") + "% (" + meta.acertos + "/" + meta.total + "). "
+      + (meta.atingida ? "Meta atingida! Continue praticando e revisando."
+        : (meta.faltam === 1 ? "Faltou 1 acerto" : "Faltaram " + meta.faltam + " acertos") + " para a meta. Sua correção ajuda a escolher o próximo passo.");
+}
+$("iniciarPreparacao").onclick = fecharRecepcao;
+$("reverBoasVindas").onclick = () => mostrarRecepcao(false);
+
 function bloquearEscolhas(value) {
   document.querySelectorAll(".goal-option button,.goal-option input,#objetivosPainel button").forEach(node => node.disabled = value);
   $("continuar").disabled = value || !document.querySelector('input[name="objetivo"]:checked');
@@ -99,15 +138,17 @@ function bloquearEscolhas(value) {
 
 async function salvarObjetivo(codigo) {
   if (salvando || codigo === perfil.objetivo) return;
+  const primeiraEscolha = !perfil.objetivos.some(o => o.codigo === perfil.objetivo);
   salvando = true; erro(""); bloquearEscolhas(true); $("confirmacao").textContent = "Salvando seu objetivo…";
   try {
     perfil = await requisicao("/api/perfil/objetivo", { method: "PUT",
       headers: { "Content-Type": "application/json", "X-Evolua-Request": "perfil" }, body: JSON.stringify({ objetivo: codigo }) });
     renderizar();
+    if (primeiraEscolha) mostrarRecepcao(true);
     await carregarNotificacoes();
     const nome = perfil.objetivos.find(o => o.codigo === perfil.objetivo).nome;
     $("confirmacao").textContent = `Objetivo salvo: ${nome}.`;
-    $("tituloPainel").focus({ preventScroll: true });
+    if (!primeiraEscolha) $("tituloPainel").focus({ preventScroll: true });
   } catch (error) { erro(error.message); $("confirmacao").textContent = "Seu objetivo anterior foi mantido. Tente novamente."; }
   finally { salvando = false; bloquearEscolhas(false); }
 }
