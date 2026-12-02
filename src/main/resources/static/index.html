@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#6f4bc3">
+
   <link rel="manifest" href="/manifest.webmanifest">
   <title>Meu objetivo | Evolua+</title>
-  <link rel="stylesheet" href="/painel.css?v=jornada-1">
-  <script src="/jornada.js?v=jornada-1" defer></script>
-  <script src="/painel.js?v=jornada-1" defer></script>
-</head>
-<body>
+  <link rel="stylesheet" href="/painel.css?v=visual-1">
+  <script src="/jornada.js?v=visual-1" defer></script>
+  <script src="/visual.js?v=visual-1" defer></script>
+  <script src="/painel.js?v=visual-1" defer></script>
+<meta name="theme-color" content="#101217"><link rel="stylesheet" href="/visual.css?v=visual-1"></head>
+<body class="app-page dashboard-page"><a class="skip-link" href="#conteudo">Ir para o conteúdo</a><aside class="app-sidebar" aria-label="Navegação principal"><a class="app-brand" href="/index.html"><span class="brand-mark" aria-hidden="true">〽</span>evolua<span>+</span></a><p class="nav-caption">SEU ESPAÇO</p><nav class="app-nav"><a href="/index.html" aria-current="page">Visão geral</a><a href="/simulados.html" >Meu simulado</a><a href="/index.html#evolucao">Minha evolução</a><a href="/simulados.html#historico">Histórico de simulados</a></nav><div class="sidebar-message"><strong>Seu esforço tem valor.</strong><p>Não precisa saber tudo hoje. Precisa continuar aprendendo.</p></div><p class="sidebar-footer">Seu desempenho.<br>Seus estudos. Sua evolução.</p></aside>
   <header class="topbar">
     <a class="brand" href="/index.html" aria-label="Evolua+, meu painel">EVOLUA<span>+</span></a>
     <div class="user"><span>Olá, <strong id="nomeUsuario">estudante</strong>!</span><button id="abrirNotificacoes" class="notification-trigger" type="button" aria-expanded="false" aria-controls="centralNotificacoes">🔔 <span>Notificações</span><b id="contadorNotificacoes" hidden>0</b></button><button id="sair" class="quiet" type="button">Sair</button></div>
   </header>
   <section id="centralNotificacoes" class="notification-center" hidden aria-label="Central de notificações"><div class="notification-heading"><strong>Suas notificações</strong><button id="marcarTodasNotificacoes" type="button">Marcar todas como lidas</button></div><div class="push-preferences"><div><strong>Receber avisos no dispositivo</strong><p id="estadoPush">Ative para receber lembretes mesmo quando não estiver com o Evolua+ aberto.</p></div><button id="ativarPush" class="secondary" type="button">Ativar avisos</button></div><div id="listaNotificacoes"><p class="muted">Carregando…</p></div></section>
-  <main class="container">
+  <main id="conteudo" class="container">
     <p id="carregamento" class="loading" role="status">Preparando seu espaço de estudos…</p>
     <div id="erro" class="notice error" role="alert" hidden></div>
     <button id="tentarNovamente" class="secondary" type="button" hidden>Tentar novamente</button>
@@ -31,7 +32,7 @@
         <fieldset class="choices"><legend class="sr-only">Seu objetivo de prova</legend><div id="escolhasIniciais" class="goal-grid"></div></fieldset>
         <div class="onboarding-footer">
           <p>Seu objetivo fica salvo na sua conta.<br>Você pode trocar quando quiser, sem perder seu histórico.</p>
-          <button id="continuar" class="primary" type="submit" disabled>Continuar <span aria-hidden="true">→</span></button>
+          <button id="continuar" class="primary" type="submit" disabled>Continuar </button>
         </div>
       </form>
     </section>
@@ -51,7 +52,7 @@
 
     <div id="painel" hidden>
       <section class="welcome" aria-labelledby="tituloPainel">
-        <div><span class="eyebrow">UM PASSO DE CADA VEZ</span><h1 id="tituloPainel" tabindex="-1">Sua preparação começa aqui.</h1><p>Escolha seu foco. Mantenha o ritmo. Veja sua evolução.</p></div>
+        <div><span class="eyebrow">UM PASSO DE CADA VEZ</span><h1 id="tituloPainel" tabindex="-1">Seu futuro está em movimento.</h1><p>Um pouco de dedicação hoje. Novas possibilidades amanhã.</p></div>
         <span class="weekly-label">40 questões · a cada 7 dias</span>
       </section>
       <section class="goals-section" aria-labelledby="tituloObjetivos">
@@ -60,19 +61,19 @@
         <div id="objetivosPainel" class="goal-grid" role="group" aria-label="Objetivos de prova"></div>
         <p id="confirmacao" class="confirmation" role="status" aria-live="polite"></p>
       </section>
-      <section class="study-card" aria-labelledby="tituloSimulado">
-        <div class="study-copy"><span id="estadoAcervo" class="badge">SIMULADO SEMANAL</span><h2 id="tituloSimulado">Sua preparação</h2><p id="descricaoSimulado"></p><div id="numerosAcervo" class="archive" hidden><span><strong id="acervoQuestoes">—</strong> questões</span><span><strong id="acervoEdicoes">—</strong> edições oficiais</span><span>Respostas salvas</span></div><a id="abrirSimulado" class="primary" href="/simulados.html" hidden>Abrir simulado da semana <span aria-hidden="true">→</span></a></div>
+<div class="feature-grid">      <section class="study-card" aria-labelledby="tituloSimulado">
+        <div class="study-copy"><span id="estadoAcervo" class="badge">SIMULADO SEMANAL</span><h2 id="tituloSimulado">Sua preparação</h2><p id="descricaoSimulado"></p><div id="numerosAcervo" class="archive" hidden><span><strong id="acervoQuestoes">—</strong> questões</span><span><strong id="acervoEdicoes">—</strong> edições oficiais</span><span>Respostas salvas</span></div><a id="abrirSimulado" class="primary" href="/simulados.html" hidden>Abrir simulado da semana </a></div>
         <div class="study-art" aria-hidden="true"><span id="siglaObjetivo">E</span><small>SEU PRÓXIMO PASSO</small></div>
       </section>
-      <div class="dashboard-grid">
-        <section class="card performance" aria-labelledby="tituloDesempenho">
+        <section class="card performance" id="desempenho" aria-labelledby="tituloDesempenho">
           <span class="eyebrow">SUA EVOLUÇÃO</span><h2 id="tituloDesempenho">Desempenho</h2><p id="descricaoDesempenho">Acertos nos últimos 30 simulados concluídos.</p>
           <div class="score"><span id="percentual">—</span><span class="percent-sign">%</span></div>
           <div class="stats"><div><span>Respondidas</span><strong id="totalRespostas">—</strong></div><div><span>Acertos</span><strong id="acertos">—</strong></div><div><span>Erros</span><strong id="erros">—</strong></div></div>
           <p id="situacaoDesempenho" class="small muted"></p>
           <section class="study-target" aria-labelledby="metaTitulo"><p class="eyebrow">SUA PRÓXIMA CONQUISTA</p><h3 id="metaTitulo">Meta inicial de estudo: 70%</h3><p>28 acertos em 40 questões, por simulado.</p><progress id="metaBarra" max="100" value="0" aria-label="Percentual de acertos do último simulado concluído" hidden></progress><p id="metaStatus" class="study-target-status" role="status"></p><details><summary>Como funciona esta meta?</summary><p>Percentual = acertos ÷ total de questões × 100. A meta ajuda a acompanhar seu treino e não é nota de corte nem garantia de aprovação.</p><p id="metaObservacao"></p></details></section>
         </section>
-        <section class="card" aria-labelledby="tituloIA">
+</div>      <div class="dashboard-grid" id="evolucao"><section class="card evolution-card" aria-labelledby="tituloGrafico"><div class="section-heading"><div><p class="eyebrow">CADA TENTATIVA CONTA</p><h2 id="tituloGrafico">Seu caminho até aqui</h2></div></div><p id="graficoStatus" role="status">Conclua seu primeiro simulado para acompanhar sua evolução.</p><div id="graficoEvolucao" class="evolution-chart" hidden></div></section>
+        <section class="card ai-card" aria-labelledby="tituloIA">
           <span class="eyebrow">APOIO NOS SEUS ESTUDOS</span><h2 id="tituloIA">Recomendação da IA</h2><p id="descricaoIA">Escolha uma disciplina para orientar sua preparação.</p>
           <label class="small" for="disciplina">Disciplina</label><select id="disciplina"><option>Matemática</option><option>Português</option><option>História</option><option>Geografia</option><option>Biologia</option><option>Física</option><option>Química</option></select>
           <button id="gerarRecomendacao" class="secondary full" type="button" disabled>Em preparação</button><div id="recomendacao" class="recommendation" role="status"></div><div id="videosRecomendacao" class="video-list" hidden></div>

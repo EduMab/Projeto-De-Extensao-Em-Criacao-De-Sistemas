@@ -4,12 +4,7 @@
 
   const card    = $('#card');
   const forms   = { login: $('#loginForm'), signup: $('#signupForm') };
-  // true = quem tem "reduzir movimento" ligado no sistema vê a troca de tela sem animação
-  const RESPECT_REDUCED_MOTION = true;
-  const reduce  = RESPECT_REDUCED_MOTION ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  const T       = { close: 560, hold: 340, open: 560 };   // ms; o "close" casa com --t-panel no CSS
   let mode = 'login';
-  let busy = false;
 
   /* ---------- troca de tela ---------- */
   function setMode(next) {
@@ -34,21 +29,10 @@
   }
 
   function switchTo(next) {
-    if (busy || next === mode) return;
-    busy = true;
-    if (reduce.matches) { setMode(next); clearMessages(forms[next]); busy = false; announce(); return; }
-
-    card.dataset.phase = 'closed';            // 1) painéis deslizam e se encontram na diagonal
-    setTimeout(() => {                        // 2) com tudo coberto, troca o formulário
-      setMode(next);
-      clearMessages(forms[next]);
-    }, T.close);
-    setTimeout(() => { card.dataset.phase = 'opening'; }, T.close + T.hold);   // 3) painéis abrem
-    setTimeout(() => {                        // 4) fim
-      card.dataset.phase = 'idle';
-      busy = false;
-      announce();
-    }, T.close + T.hold + T.open);
+    if (next === mode) return;
+    setMode(next);
+    clearMessages(forms[next]);
+    announce();
   }
 
   $$('[data-go]').forEach(b => b.addEventListener('click', () => switchTo(b.dataset.go)));
