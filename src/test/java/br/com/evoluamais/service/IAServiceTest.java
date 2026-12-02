@@ -31,6 +31,30 @@ class IAServiceTest {
         assertNull(ia.extrairConteudo(null));
     }
 
+    @Test void normalizaEspacosExternosSemAlterarToken() {
+        assertEquals("token-de-teste", IAService.normalizarChave(" \t token-de-teste\r\n"));
+        assertTrue(new IAService(" token-de-teste\n", null).configurada());
+    }
+
+    @Test void rejeitaChaveInvalidaSemConsultarNemRegistrarSegredo() {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(IAService.class);
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            for (String chave : new String[]{"token\nprivado", "token privado", "\"token-privado\"", "token\tprivado", "token–privado"}) {
+                var ia = new IAService(chave, null);
+                assertFalse(ia.configurada());
+                assertNull(ia.analisar("pergunta"));
+                assertNull(IAService.normalizarChave(chave));
+            }
+            assertTrue(appender.list.stream().noneMatch(e -> e.getFormattedMessage().contains("token")));
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
+
     @Test void semChaveNaoConsulta() {
         var ia = new IAService(" ", null);
         assertFalse(ia.configurada());
