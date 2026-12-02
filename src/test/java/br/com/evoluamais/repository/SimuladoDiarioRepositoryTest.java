@@ -80,6 +80,30 @@ class SimuladoDiarioRepositoryTest {
         repo.finalizar(1,id);
         assertEquals(409,assertThrows(ResponseStatusException.class,()->repo.questaoParaDica(1,id,1)).getStatusCode().value());
     }
+    @Test void corrigidoParaRecomendacaoTrazMateriaLetraMarcadaEExigeConclusao() throws Exception {
+        try (var c = DriverManager.getConnection(url); var s = c.createStatement()) {
+            s.execute("CREATE TABLE disciplina(id_disciplina INT PRIMARY KEY,nome VARCHAR(100))");
+            s.execute("INSERT INTO disciplina VALUES(1,'Matemática')");
+            s.execute("ALTER TABLE questao ADD COLUMN id_disciplina INT");
+            s.execute("UPDATE questao SET id_disciplina=1 WHERE MOD(id_questao,2)=0");
+        }
+        var primeira=repo.iniciar(1,hoje);long id=((Number)primeira.get("id")).longValue();
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->repo.corrigidoParaRecomendacao(1,id)).getStatusCode().value());
+        for(var q:questoes(primeira)){
+            int pos=q.get("posicao").asInt();
+            repo.responder(1,id,pos,q.get("alternativas").get(pos<=3?1:0).get("id").asInt());
+        }
+        repo.finalizar(1,id);
+        var corrigido=repo.corrigidoParaRecomendacao(1,id);
+        assertEquals(id,corrigido.id()); assertEquals("ETEC",corrigido.tipo());
+        assertEquals(37,corrigido.acertos()); assertEquals(40,corrigido.questoes().size());
+        var erro=corrigido.questoes().get(0);
+        assertEquals(1,erro.posicao()); assertFalse(erro.acertou()); assertEquals("B",erro.letraMarcada());
+        assertEquals("A",erro.questao().get("gabarito").asText());
+        for(var q:corrigido.questoes())
+            assertEquals(q.questao().get("idQuestao").asInt()%2==0?"Matemática":null,q.materia());
+        assertEquals(404,assertThrows(ResponseStatusException.class,()->repo.corrigidoParaRecomendacao(2,id)).getStatusCode().value());
+    }
     @Test void concluirNaoAntecipaLiberacaoSemanal() {
         var primeira=repo.iniciar(1,hoje);long id=((Number)primeira.get("id")).longValue();
         for(var q:questoes(primeira)) repo.responder(1,id,q.get("posicao").asInt(),q.get("alternativas").get(0).get("id").asInt());

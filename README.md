@@ -54,6 +54,18 @@ semanais. Cada estudante pode pedir uma nova recomendação a cada 30 segundos.
 O modelo pode ser trocado pela variável opcional `OPENROUTER_MODEL`
 (padrão: `openrouter/free`).
 
+### Recomendação de estudo após o simulado
+
+Ao finalizar o simulado semanal (ou revisá-lo pelo histórico), o quadro de
+resultado mostra o botão **Gerar recomendação de estudo**. A IA analisa as
+questões erradas (até 25), identifica a matéria e o assunto de cada uma
+(usando a matéria cadastrada quando a prova informa, como no ENEM), aponta as
+3 a 5 maiores dificuldades e monta um plano para os 7 dias até o próximo
+simulado. Cada simulado gera a recomendação uma vez; ela fica em memória e
+também é salva no histórico (`recomendacao_ia`). Simulados sem erros recebem
+uma mensagem fixa, sem chamar a IA. Uma recomendação nova pode ser pedida a
+cada 30 segundos.
+
 ### Dicas nas questões
 
 Durante o simulado semanal, o botão **Pedir uma dica** gera, pela mesma IA,

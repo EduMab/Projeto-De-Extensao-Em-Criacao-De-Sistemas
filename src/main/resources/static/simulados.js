@@ -118,12 +118,36 @@ function mostrar() {
   if (simulado.concluido) $("correcao").textContent = `${q.acertou ? "Você acertou." : "Você errou."} ${q.conteudo.gabaritoPreliminar ? "Gabarito preliminar da fonte" : "Gabarito oficial"}: alternativa ${q.gabarito}.`;
   $("finalizar").hidden = simulado.concluido; progresso(); bloquear(false);
 }
+const recomendacoes = new Map();
+// Depois da correção: a IA agrupa os erros por matéria e assunto e sugere um plano para a semana.
+function painelRecomendacao() {
+  const id = simulado.id, painel = element("div", undefined, "study-plan");
+  const botao = element("button", "✨ Gerar recomendação de estudo", "primary"), caixa = element("div", undefined, "hint plan-text");
+  botao.type = "button"; caixa.hidden = true; caixa.setAttribute("aria-live", "polite");
+  const mostrarTexto = texto => { desenharTexto(caixa, texto); caixa.classList.remove("erro"); caixa.hidden = false; botao.hidden = true; };
+  painel.append(element("p", "Quer saber o que estudar até o próximo simulado? A recomendação analisa as questões que você errou.", "muted"), botao, caixa);
+  if (recomendacoes.has(id)) mostrarTexto(recomendacoes.get(id));
+  botao.onclick = async () => {
+    botao.disabled = true; botao.textContent = "Analisando suas respostas…"; caixa.hidden = true;
+    try {
+      const resposta = await api(`/${id}/recomendacao`, "POST");
+      recomendacoes.set(id, resposta.recomendacao); mostrarTexto(resposta.recomendacao);
+    } catch (error) {
+      caixa.classList.add("erro");
+      caixa.textContent = error.status === 429 ? "Aguarde alguns segundos antes de gerar outra recomendação."
+        : "Não foi possível gerar a recomendação agora. Tente novamente em instantes.";
+      caixa.hidden = false; botao.disabled = false; botao.textContent = "✨ Tentar de novo";
+    }
+  };
+  return painel;
+}
 function chaveDica(q) { return `${simulado.id}:${q.posicao}`; }
-const TITULOS_DICA = /^(O que a questão pede|Exemplo parecido|Testes rápidos|Agora é com você)\s*:\s*/i;
-// Monta a dica com elementos de texto (sem innerHTML): títulos das partes em negrito.
-function desenharDica(texto) {
+const TITULOS_DICA = /^(O que a questão pede|Exemplo parecido|Testes rápidos|Agora é com você|Onde você teve mais dificuldade|Plano para esta semana|Para a próxima semana|Antes do próximo simulado)\s*:\s*/i;
+function desenharDica(texto) { desenharTexto($("dica"), texto); }
+// Monta textos da IA com elementos de texto (sem innerHTML): títulos das partes em negrito.
+function desenharTexto(destino, texto) {
   const linhas = texto.split("\n").map(l => l.trim()).filter(Boolean);
-  $("dica").replaceChildren(...linhas.map(linha => {
+  destino.replaceChildren(...linhas.map(linha => {
     const paragrafo = document.createElement("p"), titulo = linha.match(TITULOS_DICA);
     if (titulo) {
       const forte = document.createElement("strong"); forte.textContent = titulo[1] + ": ";
@@ -176,7 +200,7 @@ function resultado() {
   if (!simulado?.concluido) return;
   const score = element("div", `${simulado.acertos}/40`, "score"), text = element("div");
   text.append(element("p", "MAIS UM PASSO NA SUA EVOLUÇÃO", "eyebrow"), element("h2", `${simulado.percentual.toFixed(1).replace(".", ",")}% de acertos`), element("p", "Revise as questões abaixo. Sua correção continua disponível no histórico. Uma nova seleção é liberada sete dias após a abertura da anterior."));
-  $("resultado").replaceChildren(score, text);
+  $("resultado").replaceChildren(score, text, painelRecomendacao());
 }
 function formatDate(value) { const [year, month, day] = value.split("-"); return `${day}/${month}/${year}`; }
 async function historico() {
