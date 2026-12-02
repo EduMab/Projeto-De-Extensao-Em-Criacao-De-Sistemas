@@ -20,7 +20,21 @@ public class IAController {
             "Matemática", "Português", "História", "Geografia", "Biologia", "Física", "Química");
 
     private final DesempenhoService desempenhoService;
-    private final LimiteRecomendacao limite = new LimiteRecomendacao(Duration.ofSeconds(30));
+    /** Compartilhado com /simulado/finalizar, que tambem chama a IA. */
+    private static final LimiteRecomendacao LIMITE = new LimiteRecomendacao(Duration.ofSeconds(30));
+
+    /** Valida a disciplina e aplica o intervalo minimo entre chamadas a IA. */
+    static void validarPedido(int idEstudante, String disciplina) {
+        if (!DISCIPLINAS.contains(disciplina)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma disciplina da lista.");
+        }
+        Instant agora = Instant.now();
+        if (!LIMITE.permitir(idEstudante, agora)) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Aguarde " + Math.max(LIMITE.segundosRestantes(idEstudante, agora), 1)
+                            + " segundos para pedir outra recomendação.");
+        }
+    }
 
     public IAController() {
         this.desempenhoService = new DesempenhoService();
@@ -32,15 +46,7 @@ public class IAController {
             @RequestParam int idProva,
             @RequestParam String disciplina) {
 
-        if (!DISCIPLINAS.contains(disciplina)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escolha uma disciplina da lista.");
-        }
-        Instant agora = Instant.now();
-        if (!limite.permitir(idEstudante, agora)) {
-            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
-                    "Aguarde " + Math.max(limite.segundosRestantes(idEstudante, agora), 1)
-                            + " segundos para pedir outra recomendação.");
-        }
+        validarPedido(idEstudante, disciplina);
 
         return desempenhoService.gerarRecomendacao(
                 idEstudante,

@@ -1,4 +1,4 @@
-package br.com.evoluamais;
+package br.com.evoluamais.manual;
 
 import br.com.evoluamais.model.Alternativa;
 import br.com.evoluamais.repository.AlternativaRepository;
