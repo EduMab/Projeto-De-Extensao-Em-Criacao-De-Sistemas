@@ -1,6 +1,9 @@
 package br.com.evoluamais.controller;
 
 import br.com.evoluamais.repository.SimuladoDiarioRepository;
+import br.com.evoluamais.service.DicaService;
+import br.com.evoluamais.service.LimiteRecomendacao;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -13,11 +16,17 @@ import java.util.*;
 public class SimuladoDiarioController {
     private final SimuladoDiarioRepository repository;
     private final Clock clock;
+    private final DicaService dicas;
+    /** Uma dica nova a cada 10 s por estudante; dicas ja geradas voltam na hora. */
+    private final LimiteRecomendacao limiteDicas = new LimiteRecomendacao(Duration.ofSeconds(10));
     @org.springframework.beans.factory.annotation.Autowired
     public SimuladoDiarioController(SimuladoDiarioRepository repository) {
         this(repository, Clock.system(ZoneId.of("America/Sao_Paulo")));
     }
-    SimuladoDiarioController(SimuladoDiarioRepository repository, Clock clock) { this.repository = repository; this.clock = clock; }
+    SimuladoDiarioController(SimuladoDiarioRepository repository, Clock clock) { this(repository, clock, new DicaService()); }
+    SimuladoDiarioController(SimuladoDiarioRepository repository, Clock clock, DicaService dicas) {
+        this.repository = repository; this.clock = clock; this.dicas = dicas;
+    }
     private int estudante(HttpSession session) {
         Object id = session.getAttribute("idEstudante");
         if (!(id instanceof Integer)) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Faca login para acessar seus simulados.");
@@ -41,5 +50,18 @@ public class SimuladoDiarioController {
     @PostMapping("/{id}/finalizar") public Map<String, Object> finalizar(@PathVariable long id, HttpSession session,
             @RequestHeader(value="X-Evolua-Request", required=false) String header) {
         int estudante = estudante(session); origem(header); return repository.finalizar(estudante, id);
+    }
+    @PostMapping("/{id}/questoes/{posicao}/dica") public Map<String, String> dica(@PathVariable long id, @PathVariable int posicao,
+            HttpSession session, @RequestHeader(value="X-Evolua-Request", required=false) String header) {
+        int estudante = estudante(session); origem(header);
+        JsonNode questao = repository.questaoParaDica(estudante, id, posicao);
+        String pronta = dicas.emCache(questao.path("idQuestao").asInt());
+        if (pronta != null) return Map.of("dica", pronta);
+        if (!limiteDicas.permitir(estudante, clock.instant()))
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Aguarde alguns segundos para pedir outra dica.");
+        String dica = dicas.gerar(questao);
+        if (dica == null)
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Nao foi possivel gerar uma dica agora. Tente novamente em instantes.");
+        return Map.of("dica", dica);
     }
 }

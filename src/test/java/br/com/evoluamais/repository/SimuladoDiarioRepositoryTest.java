@@ -68,6 +68,18 @@ class SimuladoDiarioRepositoryTest {
         assertEquals(0,proxima.get("respondidas"));
         assertEquals(salva,repo.obter(1,id));
     }
+    @Test void dicaUsaGabaritoSoNoServidorEParaODonoAntesDaConclusao() {
+        var primeira=repo.iniciar(1,hoje);long id=((Number)primeira.get("id")).longValue();
+        var q=repo.questaoParaDica(1,id,1);
+        assertEquals("A",q.get("gabarito").asText());
+        assertEquals(questoes(primeira).get(0).get("idQuestao").asInt(),q.get("idQuestao").asInt());
+        assertFalse(questoes(repo.obter(1,id)).get(0).has("gabarito"));
+        assertEquals(404,assertThrows(ResponseStatusException.class,()->repo.questaoParaDica(2,id,1)).getStatusCode().value());
+        assertEquals(400,assertThrows(ResponseStatusException.class,()->repo.questaoParaDica(1,id,41)).getStatusCode().value());
+        for(var questao:questoes(primeira)) repo.responder(1,id,questao.get("posicao").asInt(),questao.get("alternativas").get(0).get("id").asInt());
+        repo.finalizar(1,id);
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->repo.questaoParaDica(1,id,1)).getStatusCode().value());
+    }
     @Test void concluirNaoAntecipaLiberacaoSemanal() {
         var primeira=repo.iniciar(1,hoje);long id=((Number)primeira.get("id")).longValue();
         for(var q:questoes(primeira)) repo.responder(1,id,q.get("posicao").asInt(),q.get("alternativas").get(0).get("id").asInt());

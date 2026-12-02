@@ -54,6 +54,16 @@ semanais. Cada estudante pode pedir uma nova recomendação a cada 30 segundos.
 O modelo pode ser trocado pela variável opcional `OPENROUTER_MODEL`
 (padrão: `openrouter/free`).
 
+### Dicas nas questões
+
+Durante o simulado semanal, o botão **Pedir uma dica** gera, pela mesma IA,
+uma orientação curta para a questão atual, sem entregar a resposta. O gabarito
+fica só no servidor; a dica passa por um filtro que recusa letras de
+alternativas e o texto da alternativa correta. Cada questão gera a dica uma
+vez e ela é reaproveitada para todos os estudantes (em memória). Uma dica nova
+pode ser pedida a cada 10 segundos, e o botão some depois que o simulado é
+concluído.
+
 ## 🛠️ Tecnologias utilizadas
 
 - Java 25
