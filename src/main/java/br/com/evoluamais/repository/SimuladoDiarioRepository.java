@@ -268,6 +268,47 @@ public class SimuladoDiarioRepository {
         catch (SQLException e) { throw indisponivel(e); }
     }
 
+    /** Questao corrigida, com a materia cadastrada e a letra marcada pelo estudante. */
+    public record QuestaoCorrigida(int posicao, JsonNode questao, String materia, boolean acertou, String letraMarcada) {}
+
+    /** Simulado concluido, para montar a recomendacao de estudo. */
+    public record SimuladoCorrigido(long id, String tipo, int acertos, List<QuestaoCorrigida> questoes) {}
+
+    public SimuladoCorrigido corrigidoParaRecomendacao(int estudante, long id) {
+        try (Connection c = conexoes.abrir()) {
+            String tipo;
+            try (var s = c.prepareStatement("SELECT concluido_em,tipo FROM simulado_diario WHERE id_simulado=? AND id_estudante=?")) {
+                s.setLong(1, id); s.setInt(2, estudante);
+                try (var r = s.executeQuery()) {
+                    if (!r.next()) throw erro(HttpStatus.NOT_FOUND, "Simulado nao encontrado.");
+                    if (r.getTimestamp("concluido_em") == null) throw erro(HttpStatus.CONFLICT, "Finalize o simulado para gerar a recomendacao.");
+                    tipo = r.getString("tipo");
+                }
+            }
+            List<QuestaoCorrigida> questoes = new ArrayList<>(); int acertos = 0;
+            try (var s = c.prepareStatement("""
+                    SELECT sdq.posicao,sdq.snapshot_json,sdq.id_alternativa,sdq.acertou,d.nome materia
+                    FROM simulado_diario_questao sdq
+                    LEFT JOIN questao q ON q.id_questao=sdq.id_questao
+                    LEFT JOIN disciplina d ON d.id_disciplina=q.id_disciplina
+                    WHERE sdq.id_simulado=? ORDER BY sdq.posicao""")) {
+                s.setLong(1, id);
+                try (var r = s.executeQuery()) {
+                    while (r.next()) {
+                        JsonNode q = json(r.getString("snapshot_json"));
+                        int marcada = r.getInt("id_alternativa"); boolean semResposta = r.wasNull();
+                        String letra = null;
+                        for (JsonNode a : q.path("alternativas")) if (!semResposta && a.path("id").asInt() == marcada) letra = a.path("letra").asText();
+                        boolean acertou = r.getBoolean("acertou"); if (acertou) acertos++;
+                        questoes.add(new QuestaoCorrigida(r.getInt("posicao"), q, r.getString("materia"), acertou, letra));
+                    }
+                }
+            }
+            return new SimuladoCorrigido(id, tipo, acertos, List.copyOf(questoes));
+        } catch (ResponseStatusException e) { throw e; }
+        catch (SQLException e) { throw indisponivel(e); }
+    }
+
     public void responder(int estudante, long id, int posicao, int alternativa) {
         if (posicao < 1 || posicao > 40) throw erro(HttpStatus.BAD_REQUEST, "Posicao invalida.");
         try (Connection c = conexoes.abrir()) {

@@ -54,12 +54,41 @@ semanais. Cada estudante pode pedir uma nova recomendação a cada 30 segundos.
 O modelo pode ser trocado pela variável opcional `OPENROUTER_MODEL`
 (padrão: `openrouter/free`).
 
+### Videoaulas na recomendação do painel
+
+A recomendação da IA no painel termina com até 4 **temas para pesquisar**.
+O servidor transforma cada tema em uma videoaula do YouTube; a IA nunca gera
+os links, para não exibir endereços inventados.
+
+- Com a variável opcional `YOUTUBE_API_KEY` (YouTube Data API v3), o servidor
+  busca o vídeo mais relevante de cada tema, em português e com SafeSearch
+  estrito, e mostra título, canal e miniatura. Cada busca consome 100 unidades
+  da cota diária gratuita (10.000), ou seja, cerca de 100 temas por dia; os
+  resultados ficam 24 h em memória.
+- Sem a chave, ou se a API falhar, cada tema vira um link de busca no YouTube.
+
+### Recomendação de estudo após o simulado
+
+Ao finalizar o simulado semanal (ou revisá-lo pelo histórico), o quadro de
+resultado mostra o botão **Gerar recomendação de estudo**. A IA analisa as
+questões erradas (até 25), identifica a matéria e o assunto de cada uma
+(usando a matéria cadastrada quando a prova informa, como no ENEM), aponta as
+3 a 5 maiores dificuldades e monta um plano para os 7 dias até o próximo
+simulado. Cada simulado gera a recomendação uma vez; ela fica em memória e
+também é salva no histórico (`recomendacao_ia`). Simulados sem erros recebem
+uma mensagem fixa, sem chamar a IA. Uma recomendação nova pode ser pedida a
+cada 30 segundos.
+
 ### Dicas nas questões
 
 Durante o simulado semanal, o botão **Pedir uma dica** gera, pela mesma IA,
-uma orientação curta para a questão atual, sem entregar a resposta. O gabarito
+uma orientação para a questão atual, sem entregar a resposta, em três
+partes: **O que a questão pede**, **Exemplo parecido** (um exemplo inventado e
+resolvido passo a passo, com outros números ou outra situação) e **Agora é com
+você** (o primeiro passo na questão real). O gabarito
 fica só no servidor; a dica passa por um filtro que recusa letras de
-alternativas e o texto da alternativa correta. Cada questão gera a dica uma
+alternativas e o texto da alternativa correta e, em questões Certo/Errado,
+frases que julguem a afirmação. Cada questão gera a dica uma
 vez e ela é reaproveitada para todos os estudantes (em memória). Uma dica nova
 pode ser pedida a cada 10 segundos, e o botão some depois que o simulado é
 concluído.

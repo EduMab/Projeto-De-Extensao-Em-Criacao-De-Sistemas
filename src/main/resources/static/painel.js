@@ -122,14 +122,42 @@ $("gerarRecomendacao").onclick = async () => {
   const rodada = versao; $("gerarRecomendacao").disabled = true; $("recomendacao").textContent = "Gerando recomendação…";
   try {
     const params = new URLSearchParams({ idProva: perfil.idProva, disciplina: $("disciplina").value });
-    const response = await fetch(`/ia/recomendacao/${perfil.idEstudante}?${params}`, { credentials: "same-origin" });
+    $("videosRecomendacao").hidden = true; $("videosRecomendacao").replaceChildren();
+    const response = await fetch(`/ia/recomendacao/${perfil.idEstudante}/completa?${params}`, { credentials: "same-origin" });
     if (response.status === 401) { window.location.replace("/login.html"); return; }
     if (response.status === 429) throw new Error("Aguarde alguns segundos antes de pedir outra recomendação.");
     if (!response.ok) throw new Error("Não foi possível gerar uma recomendação agora. Tente novamente.");
-    const texto = await response.text(); if (rodada === versao) $("recomendacao").textContent = texto;
+    const dados = await response.json();
+    if (rodada === versao) { $("recomendacao").textContent = dados.recomendacao; mostrarVideos(dados.videos || []); }
   } catch (error) { if (rodada === versao) $("recomendacao").textContent = error.message; }
   finally { if (rodada === versao) $("gerarRecomendacao").disabled = false; }
 };
+// Videoaulas dos temas apontados pela IA. Os links são montados pelo servidor, nunca pela IA.
+function mostrarVideos(videos) {
+  const lista = $("videosRecomendacao"), seguros = videos.filter(v => typeof v.url === "string" && v.url.startsWith("https://www.youtube.com/"));
+  lista.replaceChildren(); lista.hidden = seguros.length === 0;
+  if (!seguros.length) return;
+  const titulo = document.createElement("p"); titulo.className = "video-list-title"; titulo.textContent = "VÍDEOS PARA ESTUDAR";
+  lista.append(titulo);
+  for (const video of seguros) {
+    const link = document.createElement("a"); link.className = "video-item"; link.href = video.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+    const textos = document.createElement("span"), nome = document.createElement("strong"), detalhe = document.createElement("small");
+    if (video.encontrado) {
+      if (typeof video.miniatura === "string" && video.miniatura.startsWith("https://i.ytimg.com/")) {
+        const imagem = document.createElement("img"); imagem.src = video.miniatura; imagem.alt = ""; imagem.loading = "lazy"; link.append(imagem);
+      }
+      nome.textContent = video.titulo; detalhe.textContent = [video.canal, "Tema: " + video.tema].filter(Boolean).join(" · ");
+    } else {
+      const icone = document.createElement("span"); icone.className = "video-icon"; icone.textContent = "▶"; icone.setAttribute("aria-hidden", "true"); link.append(icone);
+      nome.textContent = `Buscar “${video.tema}” no YouTube`; detalhe.textContent = "Abre uma busca de videoaulas sobre o tema";
+    }
+    textos.append(nome, detalhe); link.append(textos);
+    link.setAttribute("aria-label", nome.textContent + " (abre em nova aba)");
+    lista.append(link);
+  }
+  const nota = document.createElement("p"); nota.className = "video-note"; nota.textContent = "Sugestões do YouTube: confira se o vídeo trata do conteúdo da sua prova.";
+  lista.append(nota);
+}
 $("sair").onclick = async () => {
   $("sair").disabled = true;
   try {

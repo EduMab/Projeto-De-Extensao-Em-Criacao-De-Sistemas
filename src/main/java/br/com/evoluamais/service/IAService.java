@@ -152,7 +152,12 @@ public class IAService {
                 Não informe a resposta correta das questões.
                 Foque apenas em orientar os estudos.
 
-                Responda em português.
+                Responda em português, em texto simples, sem markdown.
+
+                Termine com uma linha "Temas para pesquisar:" seguida de 2 a 4 linhas
+                no formato "- tema", com os assuntos que ele deve rever. Cada tema deve
+                ter até 6 palavras e servir como busca de videoaula (por exemplo:
+                "- divisão com potências de 10", "- classes gramaticais").
                 """.formatted(
                 disciplina,
                 questoesRespondidas,
