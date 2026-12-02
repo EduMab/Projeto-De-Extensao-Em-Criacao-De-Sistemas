@@ -8,5 +8,5 @@ assert.equal(chart.children.length,2);assert.equal(chart.children[0].children[0]
 ui.historico([],'FUVEST');assert.equal(chart.hidden,true);assert.equal(chart.children.length,0);assert.match(status.textContent,/primeiro simulado/);
 ui.historico([{concluido:true,acertos:28}],'ETEC');assert.equal(chart.children[0].children[0].textContent,'70%');
 ui.erroHistorico();assert.equal(chart.hidden,true);assert.equal(chart.children.length,0);assert.match(status.textContent,/Não foi possível/);
-for(const name of ['index.html','simulados.html','login.html','cadastro.html']){const html=fs.readFileSync('src/main/resources/static/'+name,'utf8'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);assert.match(html,/visual.css\?v=visual-1/);}
+for(const name of ['index.html','simulados.html','login.html','cadastro.html']){const html=fs.readFileSync('src/main/resources/static/'+name,'utf8'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);assert.match(html,/visual.css\?v=visual-2/);}
 console.log('OK: gráfico usa somente histórico concluído do objetivo; troca, ausência, zero e erro limpam os dados. IDs e tema consistentes.');
