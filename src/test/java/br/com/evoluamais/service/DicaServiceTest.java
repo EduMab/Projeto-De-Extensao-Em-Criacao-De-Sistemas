@@ -76,4 +76,55 @@ class DicaServiceTest {
         assertTrue(dica.length() <= DicaService.LIMITE_DICA + 1);
         assertTrue(dica.endsWith("…"));
     }
+
+    static JsonNode certoErrado(String gabarito) throws Exception {
+        return M.readTree("""
+                {"idQuestao":30,"numeroOriginal":null,"prova":"INSS","edicao":"2022",
+                 "enunciado":"São equivalentes às emendas constitucionais os tratados internacionais...",
+                 "conteudo":{"numeroOriginal":23,"formato":"CERTO_ERRADO"},"gabarito":"%s",
+                 "alternativas":[{"letra":"C","texto":"Certo"},{"letra":"E","texto":"Errado"}]}
+                """.formatted(gabarito));
+    }
+
+    @Test void promptPedeAsTresPartesComExemploResolvido() throws Exception {
+        String p = DicaService.prompt(questao(1, "12"), false);
+        assertTrue(p.contains("O que a questão pede:"));
+        assertTrue(p.contains("Exemplo parecido:"));
+        assertTrue(p.contains("Agora é com você:"));
+        assertTrue(p.contains("O resultado do exemplo não pode ser igual"));
+        assertFalse(p.contains("Certo/Errado"));
+    }
+
+    @Test void certoErradoUsaNumeroDoConteudoEBloqueiaJulgamento() throws Exception {
+        JsonNode q = certoErrado("C");
+        assertTrue(DicaService.certoErrado(q));
+        String p = DicaService.prompt(q, false);
+        assertTrue(p.contains("questão 23"));
+        assertTrue(p.contains("Como é Certo/Errado"));
+        assertTrue(DicaService.revela("Essa afirmação está correta, confira o artigo.", q));
+        assertTrue(DicaService.revela("O item é falso porque falta um turno.", q));
+        assertTrue(DicaService.revela("A resposta é certo.", q));
+        assertTrue(DicaService.revela("Marque errado.", q));
+        assertFalse(DicaService.revela("Separe as peças: onde se vota, quantos turnos e qual fração. "
+                + "Basta uma peça diferente para a afirmação não valer.", q));
+        assertFalse(DicaService.revela("Essa afirmação está correta.", questao(1, "12")),
+                "fora de Certo/Errado a frase não é julgamento do gabarito");
+    }
+
+    @Test void colocaATrechoDaQuestaoPrimeiroSemCortarNada() {
+        String pagina = "Questão 02 Leia o cartaz para responder às questões. " + "Texto da questão dois. ".repeat(5)
+                + "Questão 03 Suponha que não ocorra o desperdício. (A) 8. (B) 6.";
+        String ordenado = DicaService.ordenarTrecho(pagina, 3);
+        assertTrue(ordenado.startsWith("Questão 03 Suponha"));
+        assertTrue(ordenado.contains("[Trecho anterior da mesma página, só como contexto]"));
+        assertTrue(ordenado.contains("Questão 02 Leia o cartaz"));
+        assertEquals(pagina, DicaService.ordenarTrecho(pagina, 9), "sem marcador, mantém o texto");
+        assertEquals(pagina, DicaService.ordenarTrecho(pagina, 2), "já começa na questão");
+        assertEquals("Questão 13 ok", DicaService.ordenarTrecho("Questão 13 ok", 1), "não confunde 13 com 1");
+    }
+
+    @Test void limpaMarkdownEPrefixo() {
+        assertEquals("O que a questão pede: dividir.\nExemplo parecido:\n- 10 ÷ 2 = 5",
+                DicaService.limpar("Dica: **O que a questão pede:** dividir.\n\n\n## Exemplo parecido:\n* 10 ÷ 2 = 5"));
+    }
 }

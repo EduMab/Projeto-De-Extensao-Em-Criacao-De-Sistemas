@@ -119,11 +119,28 @@ function mostrar() {
   $("finalizar").hidden = simulado.concluido; progresso(); bloquear(false);
 }
 function chaveDica(q) { return `${simulado.id}:${q.posicao}`; }
+const TITULOS_DICA = /^(O que a questão pede|Exemplo parecido|Testes rápidos|Agora é com você)\s*:\s*/i;
+// Monta a dica com elementos de texto (sem innerHTML): títulos das partes em negrito.
+function desenharDica(texto) {
+  const linhas = texto.split("\n").map(l => l.trim()).filter(Boolean);
+  $("dica").replaceChildren(...linhas.map(linha => {
+    const paragrafo = document.createElement("p"), titulo = linha.match(TITULOS_DICA);
+    if (titulo) {
+      const forte = document.createElement("strong"); forte.textContent = titulo[1] + ": ";
+      const resto = document.createElement("span"); resto.textContent = linha.slice(titulo[0].length);
+      paragrafo.append(forte, resto);
+    } else {
+      paragrafo.textContent = linha;
+      if (/^(\d+\)|-)\s/.test(linha)) paragrafo.className = "hint-step";
+    }
+    return paragrafo;
+  }));
+}
 function mostrarDica(q) {
   $("areaDica").hidden = Boolean(simulado.concluido);
   const texto = dicas.get(chaveDica(q));
   $("dica").classList.remove("erro");
-  $("dica").textContent = texto ? "Dica: " + texto : "";
+  desenharDica(texto || "");
   $("dica").hidden = !texto;
   $("pedirDica").hidden = Boolean(texto);
   $("pedirDica").disabled = false; $("pedirDica").textContent = "💡 Pedir uma dica";

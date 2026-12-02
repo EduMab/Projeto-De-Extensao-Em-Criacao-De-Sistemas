@@ -57,9 +57,13 @@ O modelo pode ser trocado pela variável opcional `OPENROUTER_MODEL`
 ### Dicas nas questões
 
 Durante o simulado semanal, o botão **Pedir uma dica** gera, pela mesma IA,
-uma orientação curta para a questão atual, sem entregar a resposta. O gabarito
+uma orientação para a questão atual, sem entregar a resposta, em três
+partes: **O que a questão pede**, **Exemplo parecido** (um exemplo inventado e
+resolvido passo a passo, com outros números ou outra situação) e **Agora é com
+você** (o primeiro passo na questão real). O gabarito
 fica só no servidor; a dica passa por um filtro que recusa letras de
-alternativas e o texto da alternativa correta. Cada questão gera a dica uma
+alternativas e o texto da alternativa correta e, em questões Certo/Errado,
+frases que julguem a afirmação. Cada questão gera a dica uma
 vez e ela é reaproveitada para todos os estudantes (em memória). Uma dica nova
 pode ser pedida a cada 10 segundos, e o botão some depois que o simulado é
 concluído.
